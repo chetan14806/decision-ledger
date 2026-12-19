@@ -32,7 +32,7 @@ describe('QueryService with the real matcher', () => {
 
     const a = await svc.decisionsForIssue(h.ctx(A), 'MC-2');
     expect(a.linked.map((m) => m.decision.id)).toEqual(['11:other', '11:rls']); // same reasons: newer first
-    expect(a.linked[1]?.explanation).toBe('This work item links the page; Via parent MC-1: page mentions MC-1');
+    expect(a.linked[1]?.explanation).toBe('This work item links the page');
     expect(a.linked[1]?.newerThanIssue).toBe(false);
     expect(a.related).toEqual([]);
 

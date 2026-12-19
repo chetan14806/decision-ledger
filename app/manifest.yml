@@ -48,6 +48,15 @@ modules:
       resolver:
         function: admin-resolver
       render: native
+    # Same admin page, also linked as "Get started" under Manage apps and in the post-install dialog,
+    # because the settings-menu link is hard to find (owner, 19 Dec). The admin check still applies.
+    - key: decision-ledger-get-started
+      title: Decision Ledger - Get started
+      resource: ui/admin
+      resolver:
+        function: admin-resolver
+      render: native
+      useAsGetStarted: true
 
   # --- Rovo -------------------------------------------------------------------------------
   rovo:agent:
@@ -161,6 +170,7 @@ permissions:
     - read:space:confluence
     - write:page:confluence
     - read:confluence-content.permission
+    - read:confluence-user
     - read:jira-work
     - write:jira-work
     - storage:app

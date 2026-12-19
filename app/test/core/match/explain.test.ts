@@ -47,13 +47,27 @@ describe('explanations', () => {
     expect(explainReason({ code: 'VIA_PARENT', issueKey: 'SMP-1' })).toBe('Via parent SMP-1: a rule holds');
   });
 
-  it('reasons are joined with "; " in order', () => {
+  it('shows only direct reasons when there is one (19 Dec: indirect ones were noise on Linked rows)', () => {
     expect(
       explainReasons([
         { code: 'ISSUE_LINKS_PAGE', issueKey: 'SMP-2' },
         { code: 'VIA_PARENT', issueKey: 'SMP-1', inner: 'PAGE_MENTIONS_ISSUE' },
       ]),
-    ).toBe('This work item links the page; Via parent SMP-1: page mentions SMP-1');
+    ).toBe('This work item links the page');
+    expect(
+      explainReasons([
+        { code: 'DECISION_NAMES_ISSUE', issueKey: 'SMP-2' },
+        { code: 'ISSUE_LINKS_PAGE', issueKey: 'SMP-2' },
+      ]),
+    ).toBe('Decision names SMP-2; This work item links the page');
+  });
+  it('joins indirect reasons with "; " in order when there is no direct one', () => {
+    expect(
+      explainReasons([
+        { code: 'PAGE_MENTIONS_ISSUE', issueKey: 'SMP-2' },
+        { code: 'VIA_PARENT', issueKey: 'SMP-1', inner: 'PAGE_MENTIONS_ISSUE' },
+      ]),
+    ).toBe('On a related page: page mentions SMP-2; Via parent SMP-1: page mentions SMP-1');
   });
 
   it('suggested template: readable words and a 2-decimal score', () => {

@@ -3,6 +3,8 @@
 //
 // Rules this file follows:
 //  - Create only. Nothing is ever updated or deleted (the ports have no such calls, and none is used).
+//  - Running again after `done`: the same space and project does nothing, unless some earlier item was deleted
+//    (then the missing ones are created again and the rest is kept). A different space or project starts a new set.
 //  - Every step records its result in `sample:state` as soon as it happens and first looks for its own earlier
 //    output, so a second run (or a run after a crash) continues instead of duplicating.
 //  - No locks. A run marked `running` whose `updatedAt` is older than `sampleStaleMin` is treated as abandoned.
@@ -41,7 +43,7 @@ interface StoredSample extends SampleState {
 
 export interface SampleDeps {
   store: Pick<Store, 'kv'>;
-  confluence: Pick<ConfluencePort, 'listSpacesForAdmin' | 'createPage' | 'findChildPageByTitle' | 'getPage'>;
+  confluence: Pick<ConfluencePort, 'listSpacesForAdmin' | 'createPage' | 'findChildPageByTitle' | 'getPage' | 'liveVersions'>;
   jira: Pick<
     JiraPort,
     'isConnected' | 'listProjects' | 'issueTypes' | 'findByLabel' | 'getIssue' | 'createIssue' | 'remoteLinks' | 'createRemoteLink'
@@ -135,9 +137,17 @@ export class SampleService {
   async create(input: { spaceId: string; projectKey: string }): Promise<SampleState> {
     const { jira, confluence, clock } = this.deps;
     const t0 = clock.nowMs();
-    const prev = await this.load();
+    let prev = await this.load();
 
-    if (prev.status === 'done') return publicState(prev); // already created: running again changes nothing
+    if (prev.status === 'done') {
+      if (prev.spaceId === input.spaceId && prev.projectKey === input.projectKey) {
+        const healed = await this.dropDeleted(prev);
+        if (!healed) return publicState(prev); // same target and everything still there: nothing to do
+        prev = healed;
+      } else {
+        prev = emptyState(); // the admin picked somewhere else: a new set, the old one is left alone
+      }
+    }
     if (prev.status === 'running' && t0 - (prev.updatedAt ?? 0) < LIMITS.sampleStaleMin * 60_000) {
       return { ...publicState(prev), message: 'Sample data is already being created. Check again in a minute.' };
     }
@@ -174,6 +184,47 @@ export class SampleService {
       await this.fail(st, e);
     }
     return publicState(st);
+  }
+
+  /**
+   * After `done`: checks that what was created still exists. Returns the state with the missing parts forgotten
+   * (so the steps create them again), or undefined when nothing is missing. Survivors are kept.
+   */
+  private async dropDeleted(prev: StoredSample): Promise<StoredSample | undefined> {
+    const { jira, confluence } = this.deps;
+    const st: StoredSample = { ...prev, issues: { ...prev.issues }, pages: { ...prev.pages }, urls: { ...prev.urls } };
+    let missing = false;
+
+    for (const slot of ISSUE_ORDER) {
+      const key = st.issues[slot];
+      if (key && !(await jira.getIssue(key, 'app'))) {
+        delete st.issues[slot];
+        missing = true;
+        if (slot === 'a') st.remoteLinkDone = false;
+      }
+    }
+
+    const ids = [st.parentPageId, ...PAGE_ORDER.map((slot) => st.pages[slot])].filter((id): id is string => id !== undefined);
+    const live = ids.length > 0 ? await confluence.liveVersions(ids) : new Map<string, number>();
+    if (st.parentPageId && !live.has(st.parentPageId)) {
+      // The parent is gone, so its children are not where they should be either.
+      delete st.parentPageId;
+      st.pages = {};
+      st.urls = {};
+      st.remoteLinkDone = false;
+      missing = true;
+    } else {
+      for (const slot of PAGE_ORDER) {
+        const id = st.pages[slot];
+        if (id && !live.has(id)) {
+          delete st.pages[slot];
+          delete st.urls?.[slot];
+          missing = true;
+          if (slot === 'arch') st.remoteLinkDone = false;
+        }
+      }
+    }
+    return missing ? st : undefined;
   }
 
   // ---- steps ---------------------------------------------------------------------------------

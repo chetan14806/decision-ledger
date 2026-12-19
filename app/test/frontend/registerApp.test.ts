@@ -97,6 +97,7 @@ describe('Decision Register page', () => {
     wire(() => page());
     await mount();
     expect(byType('EmptyState')[0]?.props.header).toBe('No decisions to show yet');
+    expect(String(byType('EmptyState')[0]?.props.description)).toContain('Create sample data');
   });
 
   it('shows the error and retries on "Try again"', async () => {

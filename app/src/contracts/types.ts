@@ -111,6 +111,8 @@ export interface PageState {
   indexedAt: number;
   skipped?: 'TOO_LARGE' | 'PARSE_ERROR';
   warnings?: ExtractWarning[];
+  /** Extractor version that produced this state; older states are re-read on the next scan. */
+  ext?: number;
 }
 
 export interface IssueSnapshot {
@@ -129,6 +131,11 @@ export interface RemoteLinkRef {
   url: string;
   pageId?: string;
   isConfluence: boolean;
+  /**
+   * True for the link Jira adds on its own when a Confluence page mentions the issue (relationship "mentioned in").
+   * It is evidence the page names the issue, not a deliberate link, so it never makes a page Linked.
+   */
+  mention?: boolean;
 }
 
 export type Tier = 'linked' | 'related' | 'suggested';

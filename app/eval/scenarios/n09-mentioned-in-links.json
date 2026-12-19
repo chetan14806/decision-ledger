@@ -1,0 +1,798 @@
+{
+  "id": "n09-mentioned-in-links",
+  "category": "normal",
+  "title": "Jira's automatic \"mentioned in\" remote links never promote a page to Linked",
+  "description": "NM-1 has a deliberate link (relationship Wiki Page): Linked. NM-2 has a mentioned-in link to a page whose decision names it: Linked because of the decision. NM-3 has a mentioned-in link to a page whose decision does not name it: Related only. The weekly notes page mentions NM-10 to NM-29 through mentioned-in links and holds one decision that names none of them: every one of those keys gets Related, none gets Linked.",
+  "spaces": [
+    {
+      "id": "s-eng",
+      "key": "ENG",
+      "name": "Engineering"
+    }
+  ],
+  "pages": [
+    {
+      "id": "wiki",
+      "spaceId": "s-eng",
+      "title": "Caching design",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-d"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "d",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Use Redis for the rates cache."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "names",
+      "spaceId": "s-eng",
+      "title": "Release plan",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-d"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "d",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Ship NM-2 behind a feature flag."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "mentions",
+      "spaceId": "s-eng",
+      "title": "Security review",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Discussed NM-3 at the review."
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-d"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "d",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Rotate the signing keys quarterly."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "notes",
+      "spaceId": "s-eng",
+      "title": "Weekly sync notes",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Tickets discussed: NM-10, NM-11, NM-12, NM-13, NM-14, NM-15, NM-16, NM-17, NM-18, NM-19, NM-20, NM-21, NM-22, NM-23, NM-24, NM-25, NM-26, NM-27, NM-28, NM-29."
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-d"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "move",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Move the weekly sync to Tuesdays."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "issues": [
+    {
+      "key": "NM-1",
+      "summary": "Work item NM-1",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "NM-2",
+      "summary": "Work item NM-2",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "NM-3",
+      "summary": "Work item NM-3",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "NM-10",
+      "summary": "Work item NM-10",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "NM-11",
+      "summary": "Work item NM-11",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "NM-12",
+      "summary": "Work item NM-12",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "NM-13",
+      "summary": "Work item NM-13",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "NM-14",
+      "summary": "Work item NM-14",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "NM-15",
+      "summary": "Work item NM-15",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "NM-16",
+      "summary": "Work item NM-16",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "NM-17",
+      "summary": "Work item NM-17",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "NM-18",
+      "summary": "Work item NM-18",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "NM-19",
+      "summary": "Work item NM-19",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "NM-20",
+      "summary": "Work item NM-20",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "NM-21",
+      "summary": "Work item NM-21",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "NM-22",
+      "summary": "Work item NM-22",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "NM-23",
+      "summary": "Work item NM-23",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "NM-24",
+      "summary": "Work item NM-24",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "NM-25",
+      "summary": "Work item NM-25",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "NM-26",
+      "summary": "Work item NM-26",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "NM-27",
+      "summary": "Work item NM-27",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "NM-28",
+      "summary": "Work item NM-28",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "NM-29",
+      "summary": "Work item NM-29",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    }
+  ],
+  "remoteLinks": {
+    "NM-1": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:wiki}/Page",
+        "application": "com.atlassian.confluence",
+        "relationship": "Wiki Page"
+      }
+    ],
+    "NM-2": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:names}/Page",
+        "application": "com.atlassian.confluence",
+        "relationship": "mentioned in"
+      }
+    ],
+    "NM-3": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:mentions}/Page",
+        "application": "com.atlassian.confluence",
+        "relationship": "mentioned in"
+      }
+    ],
+    "NM-10": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:notes}/Page",
+        "application": "com.atlassian.confluence",
+        "relationship": "mentioned in"
+      }
+    ],
+    "NM-11": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:notes}/Page",
+        "application": "com.atlassian.confluence",
+        "relationship": "mentioned in"
+      }
+    ],
+    "NM-12": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:notes}/Page",
+        "application": "com.atlassian.confluence",
+        "relationship": "mentioned in"
+      }
+    ],
+    "NM-13": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:notes}/Page",
+        "application": "com.atlassian.confluence",
+        "relationship": "mentioned in"
+      }
+    ],
+    "NM-14": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:notes}/Page",
+        "application": "com.atlassian.confluence",
+        "relationship": "mentioned in"
+      }
+    ],
+    "NM-15": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:notes}/Page",
+        "application": "com.atlassian.confluence",
+        "relationship": "mentioned in"
+      }
+    ],
+    "NM-16": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:notes}/Page",
+        "application": "com.atlassian.confluence",
+        "relationship": "mentioned in"
+      }
+    ],
+    "NM-17": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:notes}/Page",
+        "application": "com.atlassian.confluence",
+        "relationship": "mentioned in"
+      }
+    ],
+    "NM-18": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:notes}/Page",
+        "application": "com.atlassian.confluence",
+        "relationship": "mentioned in"
+      }
+    ],
+    "NM-19": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:notes}/Page",
+        "application": "com.atlassian.confluence",
+        "relationship": "mentioned in"
+      }
+    ],
+    "NM-20": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:notes}/Page",
+        "application": "com.atlassian.confluence",
+        "relationship": "mentioned in"
+      }
+    ],
+    "NM-21": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:notes}/Page",
+        "application": "com.atlassian.confluence",
+        "relationship": "mentioned in"
+      }
+    ],
+    "NM-22": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:notes}/Page",
+        "application": "com.atlassian.confluence",
+        "relationship": "mentioned in"
+      }
+    ],
+    "NM-23": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:notes}/Page",
+        "application": "com.atlassian.confluence",
+        "relationship": "mentioned in"
+      }
+    ],
+    "NM-24": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:notes}/Page",
+        "application": "com.atlassian.confluence",
+        "relationship": "mentioned in"
+      }
+    ],
+    "NM-25": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:notes}/Page",
+        "application": "com.atlassian.confluence",
+        "relationship": "mentioned in"
+      }
+    ],
+    "NM-26": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:notes}/Page",
+        "application": "com.atlassian.confluence",
+        "relationship": "mentioned in"
+      }
+    ],
+    "NM-27": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:notes}/Page",
+        "application": "com.atlassian.confluence",
+        "relationship": "mentioned in"
+      }
+    ],
+    "NM-28": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:notes}/Page",
+        "application": "com.atlassian.confluence",
+        "relationship": "mentioned in"
+      }
+    ],
+    "NM-29": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:notes}/Page",
+        "application": "com.atlassian.confluence",
+        "relationship": "mentioned in"
+      }
+    ]
+  },
+  "viewers": {
+    "viewer-a": {
+      "readablePages": "*",
+      "viewableIssues": "*"
+    }
+  },
+  "queries": [
+    {
+      "id": "deliberate-link",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "NM-1",
+      "expect": {
+        "linked": [
+          "wiki:d"
+        ],
+        "related": []
+      }
+    },
+    {
+      "id": "mention-link-decision-names-key",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "NM-2",
+      "expect": {
+        "linked": [
+          "names:d"
+        ],
+        "related": []
+      }
+    },
+    {
+      "id": "mention-link-page-only",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "NM-3",
+      "expect": {
+        "linked": [],
+        "related": [
+          "mentions:d"
+        ]
+      }
+    },
+    {
+      "id": "notes-NM-10",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "NM-10",
+      "expect": {
+        "linked": [],
+        "related": [
+          "notes:move"
+        ]
+      }
+    },
+    {
+      "id": "notes-NM-11",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "NM-11",
+      "expect": {
+        "linked": [],
+        "related": [
+          "notes:move"
+        ]
+      }
+    },
+    {
+      "id": "notes-NM-12",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "NM-12",
+      "expect": {
+        "linked": [],
+        "related": [
+          "notes:move"
+        ]
+      }
+    },
+    {
+      "id": "notes-NM-13",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "NM-13",
+      "expect": {
+        "linked": [],
+        "related": [
+          "notes:move"
+        ]
+      }
+    },
+    {
+      "id": "notes-NM-14",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "NM-14",
+      "expect": {
+        "linked": [],
+        "related": [
+          "notes:move"
+        ]
+      }
+    },
+    {
+      "id": "notes-NM-15",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "NM-15",
+      "expect": {
+        "linked": [],
+        "related": [
+          "notes:move"
+        ]
+      }
+    },
+    {
+      "id": "notes-NM-16",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "NM-16",
+      "expect": {
+        "linked": [],
+        "related": [
+          "notes:move"
+        ]
+      }
+    },
+    {
+      "id": "notes-NM-17",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "NM-17",
+      "expect": {
+        "linked": [],
+        "related": [
+          "notes:move"
+        ]
+      }
+    },
+    {
+      "id": "notes-NM-18",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "NM-18",
+      "expect": {
+        "linked": [],
+        "related": [
+          "notes:move"
+        ]
+      }
+    },
+    {
+      "id": "notes-NM-19",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "NM-19",
+      "expect": {
+        "linked": [],
+        "related": [
+          "notes:move"
+        ]
+      }
+    },
+    {
+      "id": "notes-NM-20",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "NM-20",
+      "expect": {
+        "linked": [],
+        "related": [
+          "notes:move"
+        ]
+      }
+    },
+    {
+      "id": "notes-NM-21",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "NM-21",
+      "expect": {
+        "linked": [],
+        "related": [
+          "notes:move"
+        ]
+      }
+    },
+    {
+      "id": "notes-NM-22",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "NM-22",
+      "expect": {
+        "linked": [],
+        "related": [
+          "notes:move"
+        ]
+      }
+    },
+    {
+      "id": "notes-NM-23",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "NM-23",
+      "expect": {
+        "linked": [],
+        "related": [
+          "notes:move"
+        ]
+      }
+    },
+    {
+      "id": "notes-NM-24",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "NM-24",
+      "expect": {
+        "linked": [],
+        "related": [
+          "notes:move"
+        ]
+      }
+    },
+    {
+      "id": "notes-NM-25",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "NM-25",
+      "expect": {
+        "linked": [],
+        "related": [
+          "notes:move"
+        ]
+      }
+    },
+    {
+      "id": "notes-NM-26",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "NM-26",
+      "expect": {
+        "linked": [],
+        "related": [
+          "notes:move"
+        ]
+      }
+    },
+    {
+      "id": "notes-NM-27",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "NM-27",
+      "expect": {
+        "linked": [],
+        "related": [
+          "notes:move"
+        ]
+      }
+    },
+    {
+      "id": "notes-NM-28",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "NM-28",
+      "expect": {
+        "linked": [],
+        "related": [
+          "notes:move"
+        ]
+      }
+    },
+    {
+      "id": "notes-NM-29",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "NM-29",
+      "expect": {
+        "linked": [],
+        "related": [
+          "notes:move"
+        ]
+      }
+    }
+  ]
+}

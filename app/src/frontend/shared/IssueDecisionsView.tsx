@@ -7,7 +7,7 @@ import { rovo } from '@forge/bridge';
 import type { IssueDecisionsResult } from '../../contracts/services';
 import { issueView, toggleLabel } from './format';
 import type { MatchView, NoticeView, TierView } from './format';
-import { askDecisionKeeper, shouldShowAsk } from './rovo';
+import { askDecisionKeeper, conflictPayload, shouldShowAsk } from './rovo';
 
 const MatchItem = ({ m }: { m: MatchView }) => (
   <Box>
@@ -56,7 +56,7 @@ const Notice = ({ n }: { n: NoticeView }) => (
 );
 
 /** Opens the Rovo chat with the Decision Keeper agent. Any failure shows a plain message; the rest of the panel keeps working. */
-export const AskDecisionKeeper = () => {
+export const AskDecisionKeeper = ({ issueKey }: { issueKey?: string }) => {
   const [enabled, setEnabled] = useState<boolean | 'error' | undefined>(undefined);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -73,12 +73,17 @@ export const AskDecisionKeeper = () => {
     const outcome = await askDecisionKeeper((p) => rovo.open(p));
     setProblem(outcome.ok ? null : outcome.message);
   };
+  const onCheck = async () => {
+    const outcome = await askDecisionKeeper((p) => rovo.open(p), conflictPayload(issueKey));
+    setProblem(outcome.ok ? null : outcome.message);
+  };
   return (
     <Stack space="space.100">
-      <Inline>
+      <Inline space="space.100" shouldWrap>
         <Button appearance="primary" onClick={onClick}>
           Ask Decision Keeper
         </Button>
+        <Button onClick={onCheck}>Check for conflicts</Button>
       </Inline>
       {problem ? (
         <SectionMessage appearance="warning">
@@ -102,7 +107,7 @@ export const IssueDecisionsView = ({ result, showAsk = true }: IssueDecisionsVie
       {view.notices.map((n, i) => (
         <Notice key={`${n.code}-${i}`} n={n} />
       ))}
-      {showAsk ? <AskDecisionKeeper /> : null}
+      {showAsk ? <AskDecisionKeeper issueKey={result.issueKey} /> : null}
       {view.empty ? <EmptyState header={view.empty.header} description={view.empty.description} headingLevel={3} /> : null}
       {view.tiers.map((t) => (
         <TierSection key={t.tier} tier={t} />

@@ -17,6 +17,11 @@ import type { LogFields } from '../lib/log';
 
 /** KVS key bumped (to nowMs, as a string) on every change to the decisions. The corpus cache keys on it. */
 export const INDEX_VERSION_KEY = 'index:version';
+/**
+ * Bump when extraction output changes (2 = trailing date dropped from quotes, 19 Dec), so pages indexed
+ * by an older extractor are re-read by the next scan or reconcile even if the page itself is unchanged.
+ */
+export const EXTRACTOR_VERSION = 2;
 
 export type LogFn = (evt: string, fields?: LogFields) => void;
 export const noopLog: LogFn = () => {};
@@ -72,7 +77,7 @@ export class Indexer implements IndexerService {
     const stored = await store.pages.get(p.pageId);
 
     // f5.3: never go backwards. Samples are written by us and always re-index.
-    if (mode !== 'sample' && stored && stored.version >= p.versionNumber) {
+    if (mode !== 'sample' && stored && stored.version >= p.versionNumber && (stored.ext ?? 1) >= EXTRACTOR_VERSION) {
       return { decisions: stored.decisionIds.length, changed: false };
     }
 
@@ -117,6 +122,7 @@ export class Indexer implements IndexerService {
         decisionIds: records.map((r) => r.id),
         issueKeys: [...new Set(refs.map((r) => r.issueKey))].sort(),
         indexedAt: nowSec,
+        ext: EXTRACTOR_VERSION,
       };
       if (extraction.warnings.length > 0) state.warnings = [...new Set(extraction.warnings)];
       await store.pages.put(state);
@@ -165,6 +171,7 @@ export class Indexer implements IndexerService {
       decisionIds: [],
       issueKeys: [],
       indexedAt: clock.now(),
+      ext: EXTRACTOR_VERSION,
       skipped: why,
     });
     this.log('page_skipped', { pageId: p.pageId, code: why });

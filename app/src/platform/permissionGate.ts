@@ -11,6 +11,7 @@ import { __getRuntime, assumeTrustedRoute, authorize, route } from '@forge/api';
 import type { PermissionGate } from '../contracts/ports';
 import { LIMITS } from '../config/limits';
 import { withTimeout } from '../lib/deadline';
+import { isNeedsAuthError } from '../lib/errorResult';
 import { log } from '../lib/log';
 import { ISSUE_KEY_RE } from '../lib/validate';
 import type { ApiCaller } from './http';
@@ -57,7 +58,8 @@ export function createPermissionGate(deps: GateDeps): PermissionGate {
       if (typeof check !== 'function') return undefined;
       const ok = await withTimeout(check(), checkTimeoutMs, 'gate.canRead');
       return typeof ok === 'boolean' ? ok : undefined;
-    } catch {
+    } catch (e) {
+      if (isNeedsAuthError(e)) throw e; // consent missing: must reach the resolver, not be treated as doubt
       return undefined; // any error is doubt, never "no"
     }
   }
@@ -100,11 +102,16 @@ export function createPermissionGate(deps: GateDeps): PermissionGate {
           for (const id of doubtful) if (seen.has(id)) readable.add(id);
           log('gate', { n: ids.length, ok: readable.size, fb: doubtful.length, verified: true });
           return { readable, verified: true };
-        } catch {
+        } catch (e) {
+          if (isNeedsAuthError(e)) throw e;
           log('gate', { n: ids.length, ok: readable.size, fb: doubtful.length, verified: false });
           return { readable, verified: false };
         }
-      } catch {
+      } catch (e) {
+        if (isNeedsAuthError(e)) {
+          log('needs_authentication', { op: 'gate.readablePages' });
+          throw e;
+        }
         return { readable: new Set<string>(), verified: false };
       }
     },
@@ -122,7 +129,8 @@ export function createPermissionGate(deps: GateDeps): PermissionGate {
           accept: [401, 403, 404],
         });
         return r.status === 200;
-      } catch {
+      } catch (e) {
+        if (isNeedsAuthError(e)) throw e;
         return false;
       }
     },

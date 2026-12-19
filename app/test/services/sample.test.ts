@@ -104,14 +104,77 @@ describe('idempotence', () => {
     expect(extra.filter((c) => /create|findBy|indexPage|getPage|remoteLinks/.test(c))).toEqual([]);
   });
 
-  it('a different space or project on the second run changes nothing once the sample exists', async () => {
+  it('a different space or project on the second run creates a new set and leaves the first one alone', async () => {
     const env = makeSampleEnv();
     env.confluence.addSpace({ id: '200', key: 'OPS', name: 'Operations' });
     env.jira.addProject('OTH');
     const first = await run(env);
     const second = await env.service.create({ spaceId: '200', projectKey: 'OTH' });
-    expect(second).toEqual(first);
+    expect(second.status).toBe('done');
+    expect(second.spaceId).toBe('200');
+    expect(second.issues.a).toMatch(/^OTH-/);
+    expect(second.parentPageId).not.toBe(first.parentPageId);
+    expect(env.jira.createdIssues).toHaveLength(8);
+    expect(env.confluence.created).toHaveLength(8);
+    // Same target again: still idempotent.
+    await env.service.create({ spaceId: '200', projectKey: 'OTH' });
+    expect(env.jira.createdIssues).toHaveLength(8);
+  });
+
+  it('rejects a new target that is not in the lists, and keeps the earlier set', async () => {
+    const env = makeSampleEnv();
+    await run(env);
+    await expect(env.service.create({ spaceId: '999', projectKey: 'SMP' })).rejects.toMatchObject({ code: 'BAD_INPUT' });
     expect(env.jira.createdIssues).toHaveLength(4);
+  });
+});
+
+describe('run again after items were deleted', () => {
+  it('creates only the deleted work item again and keeps the rest', async () => {
+    const env = makeSampleEnv();
+    const first = await run(env);
+    const gone = first.issues.b as string;
+    env.jira.issues.delete(gone);
+    env.jira.createdIssues.splice(env.jira.createdIssues.findIndex((i) => i.key === gone), 1);
+    const again = await run(env);
+    expect(again.status).toBe('done');
+    expect(again.issues.b).not.toBe(gone);
+    expect(again.issues.a).toBe(first.issues.a);
+    expect(env.jira.createdIssues).toHaveLength(4);
+    expect(env.confluence.created).toHaveLength(4); // pages were all still there
+  });
+
+  it('creates a deleted child page again under the same parent, and links it again if it was the architecture page', async () => {
+    const env = makeSampleEnv();
+    const first = await run(env);
+    env.confluence.removePage(first.pages.arch as string);
+    const again = await run(env);
+    expect(again.status).toBe('done');
+    expect(again.pages.arch).not.toBe(first.pages.arch);
+    expect(again.parentPageId).toBe(first.parentPageId);
+    expect(again.pages.notes).toBe(first.pages.notes);
+    expect(env.confluence.created).toHaveLength(5);
+    expect(env.jira.createdLinks).toHaveLength(2);
+  });
+
+  it('creates the parent and all child pages again when the parent was deleted', async () => {
+    const env = makeSampleEnv();
+    const first = await run(env);
+    env.confluence.removePage(first.parentPageId as string);
+    const again = await run(env);
+    expect(again.status).toBe('done');
+    expect(again.parentPageId).not.toBe(first.parentPageId);
+    expect(env.confluence.created).toHaveLength(8);
+    expect(Object.keys(again.pages)).toHaveLength(3);
+  });
+
+  it('does nothing when everything is still there', async () => {
+    const env = makeSampleEnv();
+    await run(env);
+    await run(env);
+    expect(env.jira.createdIssues).toHaveLength(4);
+    expect(env.confluence.created).toHaveLength(4);
+    expect(env.jira.createdLinks).toHaveLength(1);
   });
 });
 
@@ -398,7 +461,7 @@ describe('page URLs', () => {
 });
 
 describe('create only', () => {
-  const ALLOWED = /^(jira\.(isConnected|listProjects|issueTypes|findByLabel|getIssue|createIssue|remoteLinks|createRemoteLink)|confluence\.(listSpacesForAdmin|createPage|findChildPageByTitle|getPage)|indexer\.indexPage)$/;
+  const ALLOWED = /^(jira\.(isConnected|listProjects|issueTypes|findByLabel|getIssue|createIssue|remoteLinks|createRemoteLink)|confluence\.(listSpacesForAdmin|createPage|findChildPageByTitle|getPage|liveVersions)|indexer\.indexPage)$/;
 
   it('only ever calls read, create and index methods, even across failures and resumes', async () => {
     const env = makeSampleEnv();

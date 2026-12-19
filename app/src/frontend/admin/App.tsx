@@ -1,7 +1,7 @@
 // Admin page (Confluence settings): index status, Rescan, Jira banner and sample data.
 // The entry file (src/frontend/admin.tsx) is WP0's and mounts <App />. UI Kit components from @forge/react only.
-import React, { useCallback, useEffect, useState } from 'react';
-import { Heading, List, ListItem, SectionMessage, Spinner, Stack, Text } from '@forge/react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { List, ListItem, SectionMessage, Spinner, Stack, Text } from '@forge/react';
 import { invoke } from '@forge/bridge';
 import type { ResolverApi } from '../../contracts/resolverApi';
 import type { AdminStatus, SampleState } from '../../contracts/types';
@@ -20,6 +20,16 @@ export const App = () => {
   const [rescanMessage, setRescanMessage] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
+
+  // "Rescan started" is cleared once that scan finishes (running -> anything else), so a finished
+  // index never sits under a stale banner (seen live, 19 Dec). Confluence already shows the page
+  // title, so this page has no heading of its own.
+  const lastScanState = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    const state = status?.scan.state;
+    if (lastScanState.current === 'running' && state !== 'running') setRescanMessage(null);
+    lastScanState.current = state;
+  }, [status?.scan.state]);
 
   const refresh = useCallback(async () => {
     try {
@@ -91,7 +101,6 @@ export const App = () => {
   if (failure && !status) {
     return (
       <Stack space="space.200">
-        <Heading size="large">Decision Ledger</Heading>
         <SectionMessage appearance="error" title="Status unavailable">
           <Text>{failure}</Text>
         </SectionMessage>
@@ -105,7 +114,6 @@ export const App = () => {
 
   return (
     <Stack space="space.300">
-      <Heading size="large">Decision Ledger</Heading>
       {failure ? (
         <SectionMessage appearance="warning">
           <Text>{failure}</Text>

@@ -83,7 +83,7 @@ export interface Scenario {
   spaces: { id: string; key: string; name: string }[];
   pages: ScenarioPage[];
   issues: ScenarioIssue[];
-  remoteLinks?: Record<string, { url: string; application?: string }[]>;
+  remoteLinks?: Record<string, { url: string; application?: string; relationship?: string }[]>;
   viewers: Record<string, { readablePages: string[] | '*'; viewableIssues?: string[] | '*' }>;
   deletedPages?: string[];
   queries: ScenarioQuery[];
@@ -199,7 +199,11 @@ export async function buildWorld(s: Scenario): Promise<World> {
     const refs: RemoteLinkRef[] = [];
     for (const l of links) {
       const url = l.url.replace(/\{page:([^}]+)\}/g, (_m, a: string) => pageId.get(a) ?? '0');
-      const ref = toRemoteLink({ object: { url }, ...(l.application ? { application: { type: l.application } } : {}) });
+      const ref = toRemoteLink({
+        object: { url },
+        ...(l.application ? { application: { type: l.application } } : {}),
+        ...(l.relationship ? { relationship: l.relationship } : {}),
+      });
       if (ref) refs.push(ref);
     }
     jira.links.set(key, refs);

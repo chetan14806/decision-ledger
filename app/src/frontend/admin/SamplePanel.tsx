@@ -1,6 +1,6 @@
 // "Create sample data": pick a space and a Jira project, create, watch progress, then follow the direct links.
 import React, { useEffect, useState } from 'react';
-import { Heading, Inline, Label, LoadingButton, Link, ProgressBar, SectionMessage, Select, Spinner, Stack, Text } from '@forge/react';
+import { Button, Heading, Inline, Label, LoadingButton, Link, ProgressBar, SectionMessage, Select, Spinner, Stack, Text } from '@forge/react';
 import { invoke } from '@forge/bridge';
 import type { ResolverApi } from '../../contracts/resolverApi';
 import type { SampleState } from '../../contracts/types';
@@ -22,8 +22,11 @@ export const SamplePanel = ({ sample, creating, onCreate }: Props) => {
   const [projectKey, setProjectKey] = useState<string | undefined>(undefined);
 
   const finished = sample.status === 'done';
+  // Once the sample exists the pickers stay hidden until the admin asks for another go (a new place, or to restore deleted items).
+  const [again, setAgain] = useState(false);
+  const picking = !finished || again;
   useEffect(() => {
-    if (finished) return; // nothing to pick once the sample exists
+    if (!picking) return; // nothing to pick once the sample exists
     invoke('listSampleTargets', {}).then(
       (r) => {
         const e = errorOf(r);
@@ -32,7 +35,7 @@ export const SamplePanel = ({ sample, creating, onCreate }: Props) => {
       },
       () => setLoadError('Could not load spaces and projects.'),
     );
-  }, [finished]);
+  }, [picking]);
 
   const spaceOptions: Option[] = (targets?.spaces ?? []).map((s) => ({ label: `${s.name} (${s.key})`, value: s.id }));
   const projectOptions: Option[] = (targets?.projects ?? []).map((p) => ({ label: `${p.name} (${p.key})`, value: p.key }));
@@ -44,11 +47,15 @@ export const SamplePanel = ({ sample, creating, onCreate }: Props) => {
       <Heading size="medium">Sample data</Heading>
       <Text>
         Creates 4 work items labelled decision-ledger-sample, with a title that starts with [Sample], and 3 Confluence pages under
-        "[Sample] Decision Ledger demo (safe to delete)". Nothing that exists is changed or deleted. Run it again and it carries on
-        or does nothing.
+        "[Sample] Decision Ledger demo (safe to delete)". Nothing that exists is changed or deleted. Run it again for the same space and project and it carries on, restores items
+        you deleted, or does nothing. Pick another space or project to create a second set.
       </Text>
 
-      {finished ? null : loadError ? (
+      {finished && !again ? (
+        <Inline>
+          <Button onClick={() => setAgain(true)}>Create again or somewhere else</Button>
+        </Inline>
+      ) : loadError ? (
         <SectionMessage appearance="warning" title="Sample data is not available yet">
           <Text>{loadError}</Text>
         </SectionMessage>

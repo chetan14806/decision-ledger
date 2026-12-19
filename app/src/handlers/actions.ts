@@ -7,6 +7,7 @@ import type { ActionName, ActionResult } from '../contracts/actions';
 import { isAppError } from '../contracts/errors';
 import type { QueryService, ViewerCtx } from '../contracts/services';
 import { LIMITS } from '../config/limits';
+import { isNeedsAuthError } from '../lib/errorResult';
 import { log } from '../lib/log';
 import { validateFindDecisionsInput, validateIssueActionInput } from '../lib/validate';
 import { MAX_ACTION_DECISIONS, errorResult, formatMatches } from '../services/actionFormat';
@@ -113,6 +114,11 @@ export function createActionHandlers(deps: ActionDeps) {
       log('action_done', { action: name, status: out.status, n: out.decisions.length, ms: nowMs() - t0 });
       return out;
     } catch (e) {
+      if (isNeedsAuthError(e)) {
+        // Rovo handles the consent prompt for actions, so the error must escape the function.
+        log('action_error', { action: name, code: 'NEEDS_AUTHENTICATION' });
+        throw e;
+      }
       return failure(name, e);
     }
   }

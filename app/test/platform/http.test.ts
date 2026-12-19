@@ -127,6 +127,29 @@ describe('createApiCaller', () => {
     expect(err.message).not.toContain('token');
   });
 
+  it('passes NEEDS_AUTHENTICATION_ERR through untouched (code, name or message), without retrying', async () => {
+    const byCode = Object.assign(new Error('consent'), { code: 'NEEDS_AUTHENTICATION_ERR' });
+    const byName = Object.assign(new Error('consent'), { name: 'NEEDS_AUTHENTICATION_ERR' });
+    const byMessage = new Error('NEEDS_AUTHENTICATION_ERR https://secret.example/x');
+    for (const e of [byCode, byName, byMessage]) {
+      h.user.requestJira.mockReset();
+      h.user.requestJira.mockRejectedValue(e);
+      const err = await createApiCaller(UI_PROFILE, { sleep })({ ...req, as: 'user', product: 'jira' }).catch((x) => x);
+      expect(err).toBe(e);
+      expect(isAppError(err)).toBe(false);
+      expect(h.user.requestJira).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it('logs the consent error with a fixed event and no message', async () => {
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((l: string) => void lines.push(l));
+    h.user.requestJira.mockRejectedValue(new Error('NEEDS_AUTHENTICATION_ERR https://secret.example/x'));
+    await createApiCaller(UI_PROFILE, { sleep })({ ...req, as: 'user', product: 'jira' }).catch(() => {});
+    expect(lines.some((l) => l.includes('needs_authentication'))).toBe(true);
+    expect(lines.join('')).not.toContain('secret.example');
+  });
+
   it('wraps an unknown thrown error without its message', async () => {
     h.app.requestConfluence.mockRejectedValue(new Error('connect ECONNRESET https://secret.example/path?key=1'));
     const err = await createApiCaller(UI_PROFILE, { sleep })(req).catch((e) => e);

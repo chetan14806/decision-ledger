@@ -4,6 +4,7 @@
 import { asApp, asUser, type RequestInit, type Route } from '@forge/api';
 import { AppError } from '../contracts/errors';
 import { withTimeout } from '../lib/deadline';
+import { isNeedsAuthError } from '../lib/errorResult';
 import { log } from '../lib/log';
 
 export interface HttpProfile {
@@ -122,6 +123,11 @@ async function attempt(req: ApiRequest, timeoutMs: number): Promise<RawAttempt> 
   } catch (e) {
     ctrl.abort();
     if (e instanceof AppError) throw e;
+    // The user has not allowed the app yet: pass it on untouched so the platform can show "Allow access".
+    if (isNeedsAuthError(e)) {
+      log('needs_authentication', { op: req.label });
+      throw e;
+    }
     // Network-level failure: the message may carry URLs, so it is dropped.
     throw new AppError('UPSTREAM_ERROR', `${req.label} failed`, true);
   }

@@ -4,7 +4,7 @@ import { fakeHttp, ok, path } from './helpers';
 
 const h = vi.hoisted(() => ({
   runtime: { aaid: undefined as string | undefined },
-  readable: new Map<string, boolean | 'throw' | 'hang' | 'garbage'>(),
+  readable: new Map<string, boolean | 'throw' | 'hang' | 'garbage' | 'needsAuth'>(),
   checked: [] as string[],
   authorizeThrows: false,
 }));
@@ -21,6 +21,7 @@ vi.mock('@forge/api', async (importOriginal) => {
             h.checked.push(String(id));
             const v = h.readable.get(String(id)) ?? false;
             if (v === 'throw') throw new Error('permission service down');
+            if (v === 'needsAuth') throw Object.assign(new Error('consent'), { code: 'NEEDS_AUTHENTICATION_ERR' });
             if (v === 'hang') return new Promise(() => {});
             return v === 'garbage' ? { not: 'boolean' } : v;
           },
@@ -188,5 +189,43 @@ describe('PermissionGate.canViewIssue', () => {
     h.runtime.aaid = 'someone-else';
     expect(await gate.canViewIssue(ACCOUNT, 'MC-53')).toBe(false);
     expect(http.calls).toHaveLength(0);
+  });
+});
+
+describe('PermissionGate: consent (NEEDS_AUTHENTICATION_ERR)', () => {
+  const consent = () => Object.assign(new Error('consent'), { name: 'NEEDS_AUTHENTICATION_ERR' });
+
+  it('readablePages rethrows it from the Authorize API instead of failing closed', async () => {
+    h.readable.set('1', true);
+    h.readable.set('2', 'needsAuth');
+    const gate = createPermissionGate({ http: fakeHttp(() => ok({ results: [] })) });
+    await expect(gate.readablePages(ACCOUNT, ['1', '2'])).rejects.toMatchObject({ code: 'NEEDS_AUTHENTICATION_ERR' });
+  });
+
+  it('readablePages rethrows it from the asUser fallback', async () => {
+    h.readable.set('1', 'throw'); // doubt -> fallback
+    const err = consent();
+    const http = fakeHttp(() => {
+      throw err;
+    });
+    await expect(createPermissionGate({ http }).readablePages(ACCOUNT, ['1'])).rejects.toBe(err);
+  });
+
+  it('canViewIssue rethrows it', async () => {
+    const err = consent();
+    const http = fakeHttp(() => {
+      throw err;
+    });
+    await expect(createPermissionGate({ http }).canViewIssue(ACCOUNT, 'MC-5')).rejects.toBe(err);
+  });
+
+  it('every other error still fails closed', async () => {
+    h.readable.set('1', 'throw');
+    const http = fakeHttp(() => {
+      throw new Error('fallback down');
+    });
+    const gate = createPermissionGate({ http });
+    expect(await gate.readablePages(ACCOUNT, ['1'])).toEqual({ readable: new Set(), verified: false });
+    expect(await gate.canViewIssue(ACCOUNT, 'MC-5')).toBe(false);
   });
 });

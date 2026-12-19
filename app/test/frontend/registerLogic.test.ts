@@ -94,6 +94,13 @@ describe('register logic', () => {
     expect(emptyCopy({ tab: 'all', spaceId: '', text: 'cache' }).header).toMatch(/search/);
   });
 
+  it('the plain empty state explains the decision element and points an admin at Create sample data', () => {
+    const c = emptyCopy({ tab: 'all', spaceId: '', text: '' });
+    expect(c.description).toContain('/decision');
+    expect(c.description).toContain('decision elements');
+    expect(c.description).toContain('choose Decision Ledger, then Create sample data');
+  });
+
   it('does not claim "no decisions" when nothing could be checked', () => {
     const all = { tab: 'all', spaceId: '', text: '' } as const;
     const gaps = { tab: 'gaps', spaceId: '', text: '' } as const;

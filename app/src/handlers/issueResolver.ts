@@ -6,7 +6,7 @@ import { AppError } from '../contracts/errors';
 import type { ResolverApi } from '../contracts/resolverApi';
 import type { QueryService } from '../contracts/services';
 import { LIMITS } from '../config/limits';
-import { toResolverError } from '../lib/errorResult';
+import { isNeedsAuthError, toResolverError } from '../lib/errorResult';
 import { log } from '../lib/log';
 import { validateEmptyPayload, validateIssueKey } from '../lib/validate';
 import { createCorpusProvider } from '../services/corpus';
@@ -46,6 +46,11 @@ export function createIssueResolver(
       );
       return result;
     } catch (e) {
+      if (isNeedsAuthError(e)) {
+        // Let it escape: the platform then shows the user the "Allow access" prompt.
+        log('issue_resolver_error', { code: 'NEEDS_AUTHENTICATION', ms: nowMs() - t0 });
+        throw e;
+      }
       const out = toResolverError(e);
       log('issue_resolver_error', { code: out.error.code, ms: nowMs() - t0 });
       return out;

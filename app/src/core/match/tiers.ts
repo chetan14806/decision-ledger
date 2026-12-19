@@ -11,6 +11,13 @@ export interface ClassifyInput {
   linkedPageIds: Iterable<string>;
   /** Same for the parent. */
   parentLinkedPageIds?: Iterable<string>;
+  /**
+   * Pages Jira's automatic "mentioned in" remote link points at. They count as pages that mention the issue
+   * (Related), never as linked pages, so a page that merely names the issue does not promote all its decisions.
+   */
+  mentionedPageIds?: Iterable<string>;
+  /** Same for the parent. */
+  parentMentionedPageIds?: Iterable<string>;
   /** Candidate decisions, e.g. every decision on pages that reference or link the issue/parent. */
   decisions: readonly DecisionRecord[];
 }
@@ -29,12 +36,17 @@ function csvHas(list: string | undefined, key: string): boolean {
 }
 
 /** Rules that hold for `key`, in a fixed order (names, links, mentions), which is the reason order. */
-function rulesHolding(r: DecisionRecord, key: string, linked: ReadonlySet<string>): InnerCode[] {
+function rulesHolding(
+  r: DecisionRecord,
+  key: string,
+  linked: ReadonlySet<string>,
+  mentioned: ReadonlySet<string>,
+): InnerCode[] {
   if (!key) return [];
   const out: InnerCode[] = [];
   if (csvHas(r.issueKeys, key)) out.push('DECISION_NAMES_ISSUE');
   if (linked.has(r.pageId)) out.push('ISSUE_LINKS_PAGE');
-  if (csvHas(r.pageKeys, key)) out.push('PAGE_MENTIONS_ISSUE');
+  if (csvHas(r.pageKeys, key) || mentioned.has(r.pageId)) out.push('PAGE_MENTIONS_ISSUE');
   return out;
 }
 
@@ -57,13 +69,16 @@ export function classifyDecisions(input: ClassifyInput): TierHit[] {
   const parentKey = input.parentKey && input.parentKey !== input.issueKey ? input.parentKey : '';
   const parentLinked = new Set(parentKey ? (input.parentLinkedPageIds ?? []) : []);
 
+  const mentioned = new Set(input.mentionedPageIds ?? []);
+  const parentMentioned = new Set(parentKey ? (input.parentMentionedPageIds ?? []) : []);
+
   const seen = new Set<string>();
   const hits: TierHit[] = [];
   for (const record of input.decisions) {
     if (seen.has(record.id)) continue;
     seen.add(record.id);
-    const own = rulesHolding(record, input.issueKey, linked);
-    const viaParent = rulesHolding(record, parentKey, parentLinked);
+    const own = rulesHolding(record, input.issueKey, linked, mentioned);
+    const viaParent = rulesHolding(record, parentKey, parentLinked, parentMentioned);
     const reasons: Reason[] = [
       ...own.map((code): Reason => ({ code, issueKey: input.issueKey })),
       ...viaParent.map((inner): Reason => ({ code: 'VIA_PARENT', issueKey: parentKey, inner })),

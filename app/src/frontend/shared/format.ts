@@ -188,10 +188,15 @@ export interface EmptyView {
   description: string;
 }
 
+/** Empty states point at the one-click way to see the app working: sample data, on the admin page. */
+export const SAMPLE_HINT =
+  'A Confluence admin can try it right away: in Confluence, open Settings (gear icon), scroll the left menu to the bottom, choose Decision Ledger, then Create sample data. It is also under Manage apps, Decision Ledger, Get started.';
+
 export const EMPTY_VIEW: EmptyView = {
   header: 'No decisions found for this work item',
   description:
-    'To record one, open a Confluence page, type /decision, write the decision, and mention this work item key in it or link the page from this work item. It shows up here within a few minutes.',
+    'Decisions come from Confluence decision elements. To record one, open a Confluence page, type /decision, write the decision, and mention this work item key in it or link the page from this work item. It shows up here within a few minutes. ' +
+    SAMPLE_HINT,
 };
 
 export const ROVO_UNAVAILABLE_MESSAGE = "Rovo isn't available on this site; everything else works";

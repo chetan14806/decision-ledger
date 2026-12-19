@@ -75,7 +75,13 @@ export function toRemoteLink(item: unknown): RemoteLinkRef | null {
   } catch {
     // Not an absolute URL: keep it as an ordinary link.
   }
-  return pageId ? { url, pageId, isConfluence } : { url, isConfluence };
+  // Jira adds a "mentioned in" link by itself when a Confluence page mentions the issue; people's own links use
+  // other relationships (for example "Wiki Page"). Only Confluence pages can be mentions.
+  const relationship = typeof item.relationship === 'string' ? item.relationship.trim().toLowerCase() : '';
+  const mention = isConfluence && relationship === 'mentioned in';
+  const ref: RemoteLinkRef = pageId ? { url, pageId, isConfluence } : { url, isConfluence };
+  if (mention) ref.mention = true;
+  return ref;
 }
 
 function toSnapshot(json: unknown): IssueSnapshot | null {
@@ -313,7 +319,7 @@ export function createJiraPort(deps: JiraDeps): JiraAdapter {
         product: 'jira',
         method: 'POST',
         route: route`/rest/api/3/issue/${issueKey}/remotelink`,
-        body: { globalId: l.globalId, object: { url: l.url, title: l.title } },
+        body: { globalId: l.globalId, relationship: 'Wiki Page', object: { url: l.url, title: l.title } },
         label: 'jira.createRemoteLink',
       });
     },

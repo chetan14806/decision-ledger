@@ -64,9 +64,17 @@ export function explainReason(r: Reason): string {
   }
 }
 
-/** Template for Linked and Related. Reasons are joined with "; " in their stored order. */
+const DIRECT: ReadonlySet<Reason['code']> = new Set(['DECISION_NAMES_ISSUE', 'ISSUE_LINKS_PAGE']);
+
+/**
+ * Template for Linked and Related. Reasons are joined with "; " in their stored order. When a direct
+ * reason exists (the decision names the work item, or the work item links the page), the weaker
+ * indirect ones are left out: a Linked row reads "This work item links the page", not that plus
+ * "Via parent ..." (seen on the live panel, 19 Dec). All reasons stay in the data.
+ */
 export function explainReasons(reasons: readonly Reason[]): string {
-  return reasons.map(explainReason).join('; ');
+  const direct = reasons.filter((r) => DIRECT.has(r.code));
+  return (direct.length > 0 ? direct : reasons).map(explainReason).join('; ');
 }
 
 /** Template for Suggested and topic hits, e.g. "Shares: cache, exchange, rates (score 0.40)". */

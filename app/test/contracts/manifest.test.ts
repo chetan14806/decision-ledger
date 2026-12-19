@@ -33,6 +33,7 @@ describe('manifest.yml', () => {
     expect(scopes).toEqual([
       'read:confluence-content.permission',
       'read:confluence-content.summary',
+      'read:confluence-user', // 19 Dec: server-side admin check (judge round 1, MAJOR-3)
       'read:jira-work',
       'read:page:confluence',
       'read:space:confluence',

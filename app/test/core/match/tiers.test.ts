@@ -167,3 +167,30 @@ describe('classifyDecisions: ordering and shape', () => {
     expect(classifyDecisions({ issueKey: 'SMP-2', linkedPageIds: NONE, decisions: [] })).toEqual([]);
   });
 });
+
+describe('classifyDecisions: mentioned pages (Jira "mentioned in" links)', () => {
+  it('a mentioned page is Related (PAGE_MENTIONS_ISSUE), never Linked', () => {
+    const hits = classifyDecisions({ issueKey: 'SMP-2', linkedPageIds: NONE, mentionedPageIds: ['p-arch'], decisions: ALL_DECISIONS });
+    expect(ids(hits)).toEqual([D_ARCH.id, D_ARCH_2.id]);
+    for (const h of hits) {
+      expect(h.tier).toBe('related');
+      expect(h.reasons).toEqual([{ code: 'PAGE_MENTIONS_ISSUE', issueKey: 'SMP-2' }]);
+    }
+  });
+
+  it('a deliberate link to the same page still makes it Linked', () => {
+    const hits = classifyDecisions({ issueKey: 'SMP-2', linkedPageIds: ['p-arch'], mentionedPageIds: ['p-arch'], decisions: ALL_DECISIONS });
+    expect(hits.every((h) => h.tier === 'linked')).toBe(true);
+  });
+
+  it('parent mentions only apply with a parent key', () => {
+    const none = classifyDecisions({ issueKey: 'SMP-2', linkedPageIds: NONE, parentMentionedPageIds: ['p-arch'], decisions: ALL_DECISIONS });
+    expect(none).toEqual([]);
+    const via = classifyDecisions({ issueKey: 'X-1', parentKey: 'SMP-2', linkedPageIds: NONE, parentMentionedPageIds: ['p-arch'], decisions: ALL_DECISIONS });
+    expect(via.length).toBeGreaterThan(0);
+    for (const h of via) {
+      expect(h.tier).toBe('related');
+      expect(h.reasons[0]).toMatchObject({ code: 'VIA_PARENT', inner: 'PAGE_MENTIONS_ISSUE' });
+    }
+  });
+});

@@ -103,6 +103,20 @@ class Sink {
   }
 }
 
+/**
+ * A date element typed at the end of a decision ("... in app code. 28 Nov 2026") is metadata, shown
+ * separately as the decision date, so it is dropped from the quote. A date inside the sentence stays.
+ */
+export function stripTrailingDate(text: string, dates: readonly string[]): string {
+  for (const d of dates) {
+    if (text.endsWith(d)) {
+      const rest = text.slice(0, -d.length).replace(/[\s,;:\-\u2013\u2014(]+$/u, '');
+      if (rest !== '') return rest;
+    }
+  }
+  return text;
+}
+
 /** Text accumulator with a hard size, so one giant text node cannot use unbounded memory. */
 interface Acc {
   parts: string[];
@@ -417,7 +431,7 @@ function readDecisionList(
     const sink = new Sink(MAX_DECISION_KEYS);
     const acc = newAcc(ctx.limits.decisionText * 4);
     flattenNodes(item.content, ctx, sink, acc, 0);
-    const flat = normalizeText(acc.parts.join(''));
+    const flat = stripTrailingDate(normalizeText(acc.parts.join('')), sink.dates);
     if (flat === '') {
       ctx.warnings.add('EMPTY_DECISION');
       continue;

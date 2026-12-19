@@ -2,6 +2,7 @@
 // Local on purpose: the shared helpers folder belongs to WP6.
 import type { RegisterQuery, RegisterRow } from '../../contracts/services';
 import type { Notice } from '../../contracts/types';
+import { SAMPLE_HINT } from '../shared/format';
 
 export const PAGE_SIZE = 25;
 export const HEADER_TEXT = 'Showing decisions you can see';
@@ -80,7 +81,7 @@ export function emptyCopy(f: Filters): { header: string; description: string } {
   }
   return {
     header: 'No decisions to show yet',
-    description: 'Record a decision on a Confluence page with /decision. It appears here within a few minutes.',
+    description: `Decisions come from Confluence decision elements: type /decision on a page and it appears here within a few minutes. ${SAMPLE_HINT}`,
   };
 }
 

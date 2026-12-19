@@ -6,7 +6,7 @@ import { AppError } from '../contracts/errors';
 import type { ResolverApi } from '../contracts/resolverApi';
 import type { RegisterService } from '../contracts/services';
 import { LIMITS } from '../config/limits';
-import { toResolverError } from '../lib/errorResult';
+import { isNeedsAuthError, toResolverError } from '../lib/errorResult';
 import { log } from '../lib/log';
 import { validateEmptyPayload, validateRegisterQuery } from '../lib/validate';
 import { createCorpusProvider } from '../services/corpus';
@@ -55,6 +55,10 @@ export function createRegisterResolver(
         query,
       );
     } catch (e) {
+      if (isNeedsAuthError(e)) {
+        log('register_resolver_error', { fn: 'list', code: 'NEEDS_AUTHENTICATION', ms: nowMs() - t0 });
+        throw e; // the platform shows the "Allow access" prompt
+      }
       const out = toResolverError(e);
       log('register_resolver_error', { fn: 'list', code: out.error.code, ms: nowMs() - t0 });
       return out;
@@ -70,6 +74,10 @@ export function createRegisterResolver(
       // The answer is one boolean: no counts and no errors for non-admins (H3).
       return { indexing: await backend.indexing().catch(() => false) };
     } catch (e) {
+      if (isNeedsAuthError(e)) {
+        log('register_resolver_error', { fn: 'state', code: 'NEEDS_AUTHENTICATION', ms: nowMs() - t0 });
+        throw e;
+      }
       const out = toResolverError(e);
       log('register_resolver_error', { fn: 'state', code: out.error.code, ms: nowMs() - t0 });
       return out;

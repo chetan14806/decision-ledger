@@ -45,6 +45,7 @@ import {
 } from '../core/match';
 import type { CorpusIndex, SuggestHit } from '../core/match';
 import { Deadline, withTimeout } from '../lib/deadline';
+import { isNeedsAuthError } from '../lib/errorResult';
 
 /**
  * The text-similarity half of the matcher (design f3, WP2). Injectable so tests can pin the hits;
@@ -168,6 +169,8 @@ export function createQueryService(deps: QueryDeps): QueryService {
         const value = await withTimeout(call(), Math.min(callCapMs, deadline.remainingMs()));
         return { ok: true, value };
       } catch (e) {
+        // The viewer has not allowed the app yet: not a failure to hide, the platform must ask them.
+        if (isNeedsAuthError(e)) throw e;
         const kind = classify(e);
         if (kind === 'timeout') flags.timeout = true;
         if (kind === 'rate') flags.rate = true;
@@ -346,22 +349,29 @@ export function createQueryService(deps: QueryDeps): QueryService {
     });
   }
 
-  /** Page ids that may hold decisions for one issue key: remote-linked pages and pages with refs to it. */
-  function addCandidates(refs: IssueRefRecord[], links: RemoteLinkRef[], c: Candidates): Set<string> {
+  /**
+   * Page ids that may hold decisions for one issue key: remote-linked pages and pages with refs to it.
+   * `linked` holds deliberately linked pages only; Jira's automatic "mentioned in" links go to `mentioned`
+   * (a page that names the issue is Related at most, design f3).
+   */
+  function addCandidates(refs: IssueRefRecord[], links: RemoteLinkRef[], c: Candidates): { linked: Set<string>; mentioned: Set<string> } {
     const linkedIds = new Set<string>();
+    const mentionedIds = new Set<string>();
     const push = (id: string) => {
       if (!c.pageOrder.includes(id)) c.pageOrder.push(id);
     };
     for (const l of links) {
       if (!l.isConfluence || !l.pageId) continue;
-      linkedIds.add(l.pageId);
+      if (l.mention) mentionedIds.add(l.pageId);
+      else linkedIds.add(l.pageId);
       c.linkedPageIds.push(l.pageId);
       push(l.pageId);
     }
+    for (const id of linkedIds) mentionedIds.delete(id); // a deliberate link wins over an automatic one
     // Pages with a decision that names the key come before pages that merely mention it.
     const named = refs.filter((r) => csvHasAny(r.decisionIds));
     for (const r of [...named, ...refs.filter((r) => !csvHasAny(r.decisionIds))]) push(r.pageId);
-    return linkedIds;
+    return { linked: linkedIds, mentioned: mentionedIds };
   }
 
   /** Attaches space keys (looked up only for readable pages) and drops the flag when there is no issue. */
@@ -438,8 +448,10 @@ export function createQueryService(deps: QueryDeps): QueryService {
     const stored = new Map<string, DecisionRecord[]>(); // decisions read while checking link hosts
     const [trusted, parentTrusted] = await Promise.all([trustLinks(run, links, stored), trustLinks(run, parentLinks, stored)]);
     const cand: Candidates = { pageOrder: [], linkedPageIds: [] };
-    const linkedIds = addCandidates(refs, trusted, cand);
-    const parentLinkedIds = addCandidates(parentRefs, parentTrusted, cand);
+    const own = addCandidates(refs, trusted, cand);
+    const par = addCandidates(parentRefs, parentTrusted, cand);
+    const linkedIds = own.linked;
+    const parentLinkedIds = par.linked;
 
     // Suggested candidates (text similarity), only when we know the issue text.
     const hits = new Map<string, SuggestHit>();
@@ -455,7 +467,11 @@ export function createQueryService(deps: QueryDeps): QueryService {
         if (!cand.pageOrder.includes(h.pageId)) cand.pageOrder.push(h.pageId);
       }
     }
-    const tierPages = new Set<string>([...cand.pageOrder].filter((p) => !hitOnly(p, hits, linkedIds, parentLinkedIds, refs, parentRefs)));
+    const tierPages = new Set<string>(
+      [...cand.pageOrder].filter(
+        (p) => !hitOnly(p, hits, own.linked, own.mentioned, par.linked, par.mentioned, refs, parentRefs),
+      ),
+    );
 
     // Liveness, then the gate, then the decisions of readable pages.
     const live = await liveness(run, flags, cand.pageOrder, cand);
@@ -479,6 +495,8 @@ export function createQueryService(deps: QueryDeps): QueryService {
       ...(parentKey ? { parentKey } : {}),
       linkedPageIds: linkedIds,
       parentLinkedPageIds: parentLinkedIds,
+      mentionedPageIds: own.mentioned,
+      parentMentionedPageIds: par.mentioned,
       decisions: records,
     });
     const tiered = new Set(tierHits.map((h) => h.record.id));
@@ -601,11 +619,13 @@ function hitOnly(
   pageId: string,
   hits: Map<string, SuggestHit>,
   linked: Set<string>,
+  mentioned: Set<string>,
   parentLinked: Set<string>,
+  parentMentioned: Set<string>,
   refs: IssueRefRecord[],
   parentRefs: IssueRefRecord[],
 ): boolean {
-  if (linked.has(pageId) || parentLinked.has(pageId)) return false;
+  if (linked.has(pageId) || mentioned.has(pageId) || parentLinked.has(pageId) || parentMentioned.has(pageId)) return false;
   if (refs.some((r) => r.pageId === pageId) || parentRefs.some((r) => r.pageId === pageId)) return false;
   return [...hits.values()].some((h) => h.pageId === pageId);
 }

@@ -24,6 +24,7 @@ import { LIMITS } from '../config/limits';
 import { toDecisionView } from '../core/match';
 import { tokenize } from '../core/text';
 import { Deadline, withTimeout } from '../lib/deadline';
+import { isNeedsAuthError } from '../lib/errorResult';
 import { ISSUE_KEY_RE } from '../lib/validate';
 
 export interface RegisterDeps {
@@ -172,6 +173,7 @@ export function createRegisterService(deps: RegisterDeps): RegisterService {
         try {
           return { ok: true, value: await withTimeout(call(), Math.min(callCapMs, deadline.remainingMs())) };
         } catch (e) {
+          if (isNeedsAuthError(e)) throw e; // the viewer must be asked to allow the app, not shown "hidden"
           const kind = classify(e);
           if (kind === 'timeout') flags.timeout = true;
           if (kind === 'rate') flags.rate = true;

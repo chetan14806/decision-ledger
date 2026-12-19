@@ -53,7 +53,7 @@ modules:
   rovo:agent:
     - key: decision-keeper
       name: Decision Keeper
-      description: Finds decisions recorded in Confluence and the work items they apply to, and flags possible conflicts.
+      description: Finds decisions recorded in Confluence and the work items they apply to, and flags possible conflicts. Only shows decisions on pages you can open.
       prompt: resource:prompts;decision-keeper.md
       conversationStarters:
         - What have we decided about caching?
@@ -65,49 +65,51 @@ modules:
         - check-conflicts
   action:
     # Each action has its own function: Forge does not tell a shared handler which action called it.
+    # Descriptions tell the agent WHEN to pick each action: topic questions go to find-decisions, anything
+    # about a work item goes to decisions-for-issue or check-conflicts (the topic matcher is noisy for vague text).
     - key: find-decisions
       name: Find decisions
       function: act-find-decisions
       actionVerb: GET
-      description: Finds decisions recorded in Confluence pages the current user can open, matching a topic. Returns quoted decision text with page links and dates.
+      description: "Searches recorded decisions by subject, e.g. caching or authentication. Use only when the user names a subject, never for questions about a work item. Returns up to 5 decisions the user can open, with exact quote, page link, date and why it matched."
       inputs:
         topic:
           title: Topic
           type: string
           required: true
-          description: What the decision is about, in a few words, for example "caching" or "tenant isolation".
+          description: The subject of the decision in a few words, for example "caching" or "tenant isolation". Do not pass a whole question or a work item key.
         spaceKey:
           title: Space key
           type: string
           required: false
-          description: Optional Confluence space key to limit the search to.
+          description: Optional Confluence space key to limit the search to, for example ENG. Leave it out unless the user names a space.
         limit:
           title: Limit
           type: integer
           required: false
-          description: Maximum number of decisions to return, 1 to 10. Defaults to 5.
+          description: Maximum number of decisions to return, 1 to 10. Defaults to 5; at most 5 are shown.
     - key: decisions-for-issue
       name: Decisions for a work item
       function: act-issue-decisions
       actionVerb: GET
-      description: Lists recorded decisions that apply to a Jira work item, grouped as Linked, Related or Suggested, each with the reason it matched.
+      description: "Lists recorded decisions that apply to a Jira work item, as Linked, Related or Suggested, with exact quote, page link, date and reason. Use for any question about a work item, e.g. \"Which decisions apply here?\" or \"What was decided for PROJ-123?\"."
       inputs:
         issueKey:
           title: Work item key
           type: string
           required: false
-          description: Jira work item key such as PROJ-123. Omit it when the user is looking at a work item.
+          description: Jira work item key such as PROJ-123. Leave it out when the user is looking at a work item; the platform supplies it. Ask the user for the key when there is no work item in view.
     - key: check-conflicts
       name: Check conflicts
       function: act-check-conflicts
       actionVerb: GET
-      description: Returns the work item summary and the recorded decisions most likely to conflict with it, so the agent can judge whether the work item fits them.
+      description: "Use when the user asks whether a work item conflicts with or fits a recorded decision. Returns the work item summary and the most relevant decisions with exact quotes, page links and dates. They are candidates to judge, not proven conflicts."
       inputs:
         issueKey:
           title: Work item key
           type: string
           required: false
-          description: Jira work item key such as PROJ-123. Omit it when the user is looking at a work item.
+          description: Jira work item key such as PROJ-123. Leave it out when the user is looking at a work item; the platform supplies it. Ask the user for the key when there is no work item in view.
   rovo:mcp:
     - key: decision-ledger-mcp
       name: Decision Ledger

@@ -220,3 +220,18 @@ Related: `docs/00-brief.md` (rules), `docs/01-design.md` (design), `docs/status.
 - **W10-1 fixed and verified.** The WP5 builder made `query.ts` trust a remote link only when its host matches the page's stored URL host (or the host Confluence reports for an unindexed page). Foreign, relative and unparsable links are dropped before tiers, the gate and jobs; 5 new tests. The `knownGap` flag was removed from the eval scenario.
 - **Full check verified by me after all of waves 1 and 2:** `npm run check` exit 0: **52 test files, 1041/1041 tests pass**; typecheck clean; **eval 124/124 pass** (leaks 0).
 - Build is code-complete for the must-ship list, offline. Next: owner `forge login` → lint → merge `docs/manifest-rovo.yml` → deploy to development (owner OK) → live checks.
+
+## 19 Dec (evening): first commit and first real deploy
+- Owner said "yes commit, and logged in, deploy it". **Commit `2419c1e`** on main (190 files, not pushed).
+- Merged `docs/manifest-rovo.yml` into `app/manifest.yml`. The manifest test caught three action descriptions over Forge's 255-character limit; shortened them while keeping the routing guidance. Manifest + action tests 90/90.
+- `forge lint`: 0 errors. One warning ("app.rovo" will be required for rovo:mcp from 5 Jan 2027; CLI 16.2.0 still rejects the field, and it's after the deadline). One approval (major version, new scopes).
+- **Deployed to development as 3.0.0** (approved the major version). **Upgraded the install** on one-atlas-zlrr (Confluence + Jira connection) → version 3, "Up-to-date"; new scopes write:page:confluence and write:jira-work. All 7 entity indexes ACTIVE.
+- The upgrade does not fire the installed trigger, so the first scan needs "Rescan now" on the admin page. The browser pane's Atlassian session had expired, so the owner presses it.
+- **Blind judge round 1 started** at the owner's request ("make sure there is a judge… code and strat"): fresh judge, told to skip the prior review, log, status, integration notes and eval report; output `docs/04-judge-round-1.md`.
+- Not committed yet: the manifest merge (Rovo YAML + shortened descriptions).
+- **Judge round 1 done** (`docs/04-judge-round-1.md`). Scores out of 10: concept 7, correctness 7, safety 6, reliability 6, scalability 7, tests and eval 8, code quality 8, submission readiness 5. 0 blockers, 5 major, 6 minor, 4 nits. It re-ran tests 1041/1041 and eval green (this rewrote `app/eval/report.md`).
+- **My spot-check of its top 3, all confirmed in the code:**
+  (1) `permissionGate.canRead` catches every error as "doubt", and `http.ts` wraps errors as UPSTREAM_ERROR. A user who hasn't granted the app access would get "hidden" and never see the "Allow access" prompt.
+  (2) `toRemoteLink` checks only `application.type`, never the relationship, so Jira's automatic "mentioned in" links count as Linked and the Related tier collapses. Needs the real link JSON from the dev site.
+  (3) `adminResolver` has no server-side admin check; it relies on the settings page being shown only to admins.
+  Majors 4–5 (no sample-data hint in empty states, no README or testing steps) are product and docs gaps, already planned for WP12.

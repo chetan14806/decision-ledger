@@ -227,6 +227,10 @@ function flattenNode(node: unknown, ctx: Ctx, sink: Sink, acc: Acc, nesting: num
     case 'text':
       flattenText(node, ctx, sink, acc);
       return;
+    case 'placeholder':
+      // Template hint text ("Type /decision to record a decision..."), shown greyed out in the editor
+      // and never part of the page's content. A decision holding only this is empty and is dropped.
+      return;
     case 'mention': {
       const name = attrText()?.trim();
       append(acc, name ? (name.startsWith('@') ? name : `@${name}`) : '@user');

@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { AppError } from '../../src/contracts/errors';
 import {
   ISSUE_KEY_RE, issueKeyFromActionContext, stripControl, validateCreateSample, validateEmptyPayload,
-  validateFindDecisionsInput, validateIssueActionInput, validateIssueKey, validateLookupIssue, validateRegisterQuery,
-} from '../../src/lib/validate';
+  validateFindDecisionsInput, validateIssueActionInput, validateIssueKey, validateLookupIssue, validateRegisterQuery, extraActionKeys } from '../../src/lib/validate';
 
 function badInput(fn: () => unknown): void {
   try {
@@ -108,9 +107,13 @@ describe('validateFindDecisionsInput', () => {
   it('treats null and empty optional inputs as absent', () => {
     expect(validateFindDecisionsInput({ topic: 'caching', spaceKey: '', limit: null })).toEqual({ topic: 'caching', limit: 5 });
   });
-  it('ignores the platform context but rejects other unknown fields', () => {
+  it('ignores the platform context and other unknown fields, which are never used (19 Dec: Rovo adds fields)', () => {
     expect(validateFindDecisionsInput({ topic: 'caching', context: { jira: { issueKey: 'X-1' } } }).topic).toBe('caching');
-    badInput(() => validateFindDecisionsInput({ topic: 'caching', accountId: 'evil' }));
+    expect(validateFindDecisionsInput({ topic: 'caching', accountId: 'evil' })).toEqual({ topic: 'caching', limit: 5 });
+  });
+  it('extraActionKeys reports only short, well-formed unknown names', () => {
+    expect(extraActionKeys({ topic: 'a', context: {}, cloudId: 'x', 'bad key': 1 }, ['topic'])).toEqual(['cloudId']);
+    expect(extraActionKeys('x', ['topic'])).toEqual([]);
   });
   it.each([
     [{}], [{ topic: 'a' }], [{ topic: '  \u0000 ' }], [{ topic: 'x'.repeat(201) }], [{ topic: 42 }],
@@ -143,7 +146,7 @@ describe('validateIssueActionInput', () => {
   it('rejects a malformed explicit key and unknown fields', () => {
     badInput(() => validateIssueActionInput({ issueKey: 'DROP TABLE' }));
     badInput(() => validateIssueActionInput({ issueKey: 12 }));
-    badInput(() => validateIssueActionInput({ topic: 'x' }));
+    expect(validateIssueActionInput({ topic: 'x' })).toEqual({});
   });
   it('issueKeyFromActionContext is defensive', () => {
     expect(issueKeyFromActionContext(null)).toBeUndefined();

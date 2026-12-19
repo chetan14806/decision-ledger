@@ -61,8 +61,8 @@ describe('dates', () => {
 
 describe('newer-than-work-item flag', () => {
   it('maps true, maybe and false', () => {
-    expect(newerLabel(match({ newerThanIssue: true }))).toBe('Newer than this work item');
-    expect(newerLabel(match({ newerThanIssue: 'maybe' }))).toBe('May be newer than this work item');
+    expect(newerLabel(match({ newerThanIssue: true }))).toBe('Newer than this item');
+    expect(newerLabel(match({ newerThanIssue: 'maybe' }))).toBe('Maybe newer than this item');
     expect(newerLabel(match({ newerThanIssue: false }))).toBeNull();
   });
 });
@@ -151,7 +151,7 @@ describe('tiers', () => {
       href: 'https://example.atlassian.net/wiki/spaces/ENG/pages/1',
       space: 'Space ENG',
       date: 'on or before 2026-12-01',
-      newer: 'May be newer than this work item',
+      newer: 'Maybe newer than this item',
       why: 'This work item links the page',
     });
   });

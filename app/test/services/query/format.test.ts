@@ -17,8 +17,8 @@ describe('format', () => {
     expect(formatDecided(match({ dateSource: 'page' }))).toBe('on or before 2026-12-01');
   });
   it('labels newer-than-issue flags', () => {
-    expect(newerLabel(match({ newerThanIssue: true }))).toBe('Newer than this work item');
-    expect(newerLabel(match({ newerThanIssue: 'maybe' }))).toBe('May be newer than this work item');
+    expect(newerLabel(match({ newerThanIssue: true }))).toBe('Newer than this item');
+    expect(newerLabel(match({ newerThanIssue: 'maybe' }))).toBe('Maybe newer than this item');
     expect(newerLabel(match({ newerThanIssue: false }))).toBeNull();
   });
   it('classifies notices and extracts resolver errors', () => {

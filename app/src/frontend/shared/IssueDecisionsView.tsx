@@ -15,7 +15,7 @@ const MatchItem = ({ m }: { m: MatchView }) => (
       <Text>{m.quote}</Text>
       <Inline space="space.100" alignBlock="center" shouldWrap>
         <Lozenge appearance={m.state.appearance}>{m.state.label}</Lozenge>
-        {m.newer ? <Lozenge appearance="removed">{m.newer}</Lozenge> : null}
+        {m.newer ? <Lozenge appearance="moved">{m.newer}</Lozenge> : null}
       </Inline>
       <Inline space="space.100" alignBlock="center" shouldWrap>
         {m.href ? (

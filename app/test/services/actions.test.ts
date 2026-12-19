@@ -49,12 +49,10 @@ describe('input validation', () => {
     for (const r of [
       await a.findDecisions({ topic: 'x' }, ctx),
       await a.findDecisions({ topic: 'caching', limit: 99 }, ctx),
-      await a.findDecisions({ topic: 'caching', accountId: 'acct-evil' }, ctx),
       await a.findDecisions({}, ctx),
       await a.findDecisions('caching', ctx),
       await a.decisionsForIssue({ issueKey: 'nope' }, ctx),
       await a.checkConflicts({ issueKey: 'mc-5' }, ctx),
-      await a.decisionsForIssue({ issueKey: 'MC-5', extra: 1 }, ctx),
     ]) {
       expect(r.status).toBe('error');
       expect(r.decisions).toEqual([]);
@@ -545,5 +543,15 @@ describe('docs/manifest-rovo.yml', () => {
 
   it('tells the agent to keep work item questions away from find-decisions', () => {
     expect(rovo).toMatch(/Do not use it for questions about a work item/);
+  });
+});
+
+describe('payload fields added by Rovo (live failure, 19 Dec)', () => {
+  it('ignores unknown fields, still answers, and takes identity only from the principal', async () => {
+    const { a, service } = setup();
+    const r = await a.decisionsForIssue({ issueKey: 'MC-5', extra: 1, accountId: 'acct-evil', cloudId: 'c' }, { principal: { accountId: 'acc-1' } });
+    expect(r.status).not.toBe('error');
+    const calls = JSON.stringify(service);
+    expect(calls).not.toContain('acct-evil');
   });
 });

@@ -9,7 +9,7 @@ import type { QueryService, ViewerCtx } from '../contracts/services';
 import { LIMITS } from '../config/limits';
 import { isNeedsAuthError } from '../lib/errorResult';
 import { log } from '../lib/log';
-import { validateFindDecisionsInput, validateIssueActionInput } from '../lib/validate';
+import { extraActionKeys, FIND_INPUT_KEYS, ISSUE_INPUT_KEYS, validateFindDecisionsInput, validateIssueActionInput } from '../lib/validate';
 import { MAX_ACTION_DECISIONS, errorResult, formatMatches } from '../services/actionFormat';
 import { createCorpusProvider } from '../services/corpus';
 import { createQueryService } from '../services/query';
@@ -65,6 +65,8 @@ export function createActionHandlers(deps: ActionDeps) {
         return errorResult('I could not tell who is asking, so I cannot look up decisions.');
       }
       const viewer = (): ViewerCtx => ({ accountId, surface: 'action', deadlineAt: t0 + LIMITS.actionDeadlineMs });
+      const extra = extraActionKeys(payload, name === 'find-decisions' ? FIND_INPUT_KEYS : ISSUE_INPUT_KEYS);
+      if (extra.length > 0) log('action_extra_keys', { action: name, keys: extra.join(',') });
 
       if (name === 'find-decisions') {
         const input = validateFindDecisionsInput(payload);

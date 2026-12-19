@@ -132,9 +132,24 @@ function optionalIssueKey(v: unknown): string | undefined {
   return absent(v) ? undefined : validateIssueKey(v);
 }
 
+/**
+ * Names (never values) of payload fields an action does not use. Rovo adds its own fields to action
+ * payloads, so unknown fields are ignored rather than refused (live, 19 Dec: rejecting them made all
+ * three actions fail with BAD_INPUT). Only well-formed short names are reported, at most 10.
+ */
+export function extraActionKeys(raw: unknown, known: readonly string[]): string[] {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return [];
+  return Object.keys(raw)
+    .filter((k) => k !== 'context' && !known.includes(k))
+    .filter((k) => /^[A-Za-z_][A-Za-z0-9_]{0,39}$/.test(k))
+    .slice(0, 10);
+}
+
+export const FIND_INPUT_KEYS = ['topic', 'spaceKey', 'limit'] as const;
+export const ISSUE_INPUT_KEYS = ['issueKey'] as const;
+
 export function validateFindDecisionsInput(raw: unknown): FindDecisionsInput {
   const { inputs } = splitActionPayload(raw);
-  rejectUnknown(inputs, ['topic', 'spaceKey', 'limit'], 'input');
   const topic = stripControl(str(inputs.topic, 'topic'));
   if (topic.length < TOPIC_MIN || topic.length > TOPIC_MAX) {
     bad(`topic must be ${TOPIC_MIN} to ${TOPIC_MAX} characters`);
@@ -161,7 +176,6 @@ export function validateFindDecisionsInput(raw: unknown): FindDecisionsInput {
 /** decisions-for-issue and check-conflicts. issueKey: the input, else the key from the context. */
 export function validateIssueActionInput(raw: unknown): IssueActionInput {
   const { inputs, context } = splitActionPayload(raw);
-  rejectUnknown(inputs, ['issueKey'], 'input');
   const explicit = optionalIssueKey(inputs.issueKey);
   const issueKey = explicit ?? issueKeyFromActionContext(context);
   return issueKey ? { issueKey } : {};

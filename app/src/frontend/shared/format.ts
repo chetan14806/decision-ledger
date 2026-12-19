@@ -52,8 +52,8 @@ export function formatDecided(m: DecisionMatch): string {
 }
 
 export function newerLabel(m: DecisionMatch): string | null {
-  if (m.newerThanIssue === true) return 'Newer than this work item';
-  if (m.newerThanIssue === 'maybe') return 'May be newer than this work item';
+  if (m.newerThanIssue === true) return 'Newer than this item';
+  if (m.newerThanIssue === 'maybe') return 'Maybe newer than this item';
   return null;
 }
 

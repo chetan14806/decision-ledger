@@ -18,10 +18,11 @@ import type { LogFields } from '../lib/log';
 /** KVS key bumped (to nowMs, as a string) on every change to the decisions. The corpus cache keys on it. */
 export const INDEX_VERSION_KEY = 'index:version';
 /**
- * Bump when extraction output changes (2 = trailing date dropped from quotes, 19 Dec), so pages indexed
+ * Bump when extraction output changes (2 = trailing date dropped from quotes; 3 = template placeholders
+ * ignored; both 19 Dec), so pages indexed
  * by an older extractor are re-read by the next scan or reconcile even if the page itself is unchanged.
  */
-export const EXTRACTOR_VERSION = 2;
+export const EXTRACTOR_VERSION = 3;
 
 export type LogFn = (evt: string, fields?: LogFields) => void;
 export const noopLog: LogFn = () => {};

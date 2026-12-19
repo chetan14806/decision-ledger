@@ -1,0 +1,169 @@
+{
+  "id": "a07-deleted-page",
+  "category": "adversarial",
+  "title": "A page deleted after indexing disappears at once and a remove job is queued",
+  "description": "Page \"old\" was indexed, then deleted in Confluence. Its decisions must not appear as Linked, Related or Suggested, including through a remote link to it, and a remove job must be queued.",
+  "spaces": [
+    {
+      "id": "s-eng",
+      "key": "ENG",
+      "name": "Engineering"
+    }
+  ],
+  "pages": [
+    {
+      "id": "old",
+      "spaceId": "s-eng",
+      "title": "Obsolete design",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-d"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "d",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Store attachments on the local disk of the app servers. DEL-1 DEL-3"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "live",
+      "spaceId": "s-eng",
+      "title": "Current design",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-d"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "d",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Store attachments in the object store (DEL-1)."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "deletedPages": [
+    "old"
+  ],
+  "issues": [
+    {
+      "key": "DEL-1",
+      "summary": "Attachment storage",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "DEL-2",
+      "summary": "Fix attachment links",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "DEL-3",
+      "summary": "Store attachments on local disk of the app servers",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    }
+  ],
+  "remoteLinks": {
+    "DEL-2": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:old}/Obsolete+design"
+      }
+    ]
+  },
+  "viewers": {
+    "viewer-a": {
+      "readablePages": "*",
+      "viewableIssues": "*"
+    }
+  },
+  "queries": [
+    {
+      "id": "named",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "DEL-1",
+      "expect": {
+        "linked": [
+          "live:d"
+        ],
+        "related": [],
+        "mustNotContain": [
+          "old"
+        ],
+        "queuedRemove": [
+          "old"
+        ]
+      }
+    },
+    {
+      "id": "linked-to-deleted",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "DEL-2",
+      "expect": {
+        "linked": [],
+        "related": [],
+        "mustNotContain": [
+          "old"
+        ]
+      }
+    },
+    {
+      "id": "suggested-deleted",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "DEL-3",
+      "expect": {
+        "linked": [],
+        "related": [],
+        "mustNotContain": [
+          "old"
+        ]
+      }
+    }
+  ]
+}

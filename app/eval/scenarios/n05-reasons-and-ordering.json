@@ -1,0 +1,208 @@
+{
+  "id": "n05-reasons-and-ordering",
+  "category": "normal",
+  "title": "Several reasons rank first; ties by date, then id",
+  "description": "Order inside a tier: number of reasons desc, decidedAt desc, id asc. r1 has two reasons (names the issue and is on a linked page). h1 names the issue only. r2..r4 are on the linked page only.",
+  "spaces": [
+    {
+      "id": "s-eng",
+      "key": "ENG",
+      "name": "Engineering"
+    }
+  ],
+  "pages": [
+    {
+      "id": "rel",
+      "spaceId": "s-eng",
+      "title": "Release policy",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-r1"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "r1",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Every release is tagged and announced in the channel (REL-5). Decided "
+                  },
+                  {
+                    "type": "date",
+                    "attrs": {
+                      "timestamp": "1790812800000"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": "."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "r2",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Release notes are written by the feature owner. "
+                  },
+                  {
+                    "type": "date",
+                    "attrs": {
+                      "timestamp": "1793491200000"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "r3",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Rollbacks need a second approver. "
+                  },
+                  {
+                    "type": "date",
+                    "attrs": {
+                      "timestamp": "1788220800000"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "r4",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Hotfix branches are deleted after the release. "
+                  },
+                  {
+                    "type": "date",
+                    "attrs": {
+                      "timestamp": "1788220800000"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "hot",
+      "spaceId": "s-eng",
+      "title": "Hotfix rules",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-h1"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "h1",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Hotfixes for REL-5 style outages skip the staging soak. "
+                  },
+                  {
+                    "type": "date",
+                    "attrs": {
+                      "timestamp": "1794700800000"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "issues": [
+    {
+      "key": "REL-5",
+      "summary": "Make releases announce themselves",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    }
+  ],
+  "remoteLinks": {
+    "REL-5": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:rel}/Release+policy"
+      }
+    ]
+  },
+  "viewers": {
+    "viewer-a": {
+      "readablePages": "*",
+      "viewableIssues": "*"
+    }
+  },
+  "queries": [
+    {
+      "id": "ordered",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "REL-5",
+      "expect": {
+        "linked": [
+          "rel:r1",
+          "hot:h1",
+          "rel:r2",
+          "rel:r3",
+          "rel:r4"
+        ],
+        "related": [],
+        "ordered": true,
+        "reasons": {
+          "rel:r1": [
+            "DECISION_NAMES_ISSUE",
+            "ISSUE_LINKS_PAGE"
+          ],
+          "hot:h1": [
+            "DECISION_NAMES_ISSUE"
+          ],
+          "rel:r2": [
+            "ISSUE_LINKS_PAGE"
+          ]
+        }
+      }
+    }
+  ]
+}

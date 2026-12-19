@@ -1,0 +1,222 @@
+# Project log: Decision Ledger (Codegeist 2026)
+
+A dated record of everything done on this project: decisions, findings, mistakes and corrections. Newest entries at the bottom. Times are IST. Kept up to date by Claude as work happens.
+
+Related: `docs/00-brief.md` (rules), `docs/01-design.md` (design), `docs/status.md` (one-page status).
+
+---
+
+## Wed 16 Dec 2026
+
+### Phase 0: rules
+- The owner asked to enter Codegeist 2026 (https://codegeist2026.devpost.com/), deadline 23 Dec 01:30 IST (= 22 Dec 12:00 PT), with a compressed playbook: 6 days, one judge round, using the installed Forge skills and Forge MCP server. Demo site: one-atlas-zlrr.atlassian.net.
+- Tried to read the Devpost pages with WebFetch: **HTTP 403** on every page (Devpost blocks automated fetches). Read them instead in the desktop app's built-in browser: overview, official rules, resources, updates (incl. the 15 Dec "submission checklist" update). Not read: the submission form (needs the owner's login) and the Discussions forum.
+- Key findings:
+  - Five judging criteria at 20% each; Technological Implementation breaks ties. Stage One is pass/fail on fitting the theme ("context") and using the Forge APIs.
+  - Judges install the app themselves from an installation link and test it between 5 Jan and 3 Feb 2027, so it must run unattended on their sites.
+  - Forge LLM is optional, billed, and no credits are given; Rovo is free on the provisioned dev site.
+  - Submission needs: installation link, App ID, public YouTube video under 5 min, description, technology explanation, category, bonus write-up, testing instructions, form questions (incl. AI tools used).
+  - One submission can win at most one grand prize and one bonus prize.
+- Wrote `docs/00-brief.md` (exact quotes with sources) and `docs/status.md`. Project folder: `D:\projects\codegeist` (was empty; kept separate from the crawler repo).
+- Local tools checked: Node 24.24.0, npm 11.21.3, Forge CLI 16.2.0 (`forge.cmd`).
+- The owner confirmed the target.
+
+### Phase 1: idea
+- The project gallery is not published yet, so other entries could not be checked for overlap.
+- Checked Forge docs (Forge MCP): `rovo:agent`, `action`, `rovo:mcp` (Preview) exist; the Teamwork Graph API is Preview, runs only as the current user, curated queries only.
+- Proposed four ideas, scored 1–5 on the five criteria: A Decision Ledger (21/25), C Handover Pack (21), B Release Confidence radar (18), D Audit Evidence Binder (17). Recommended A (same score as C, lower risk).
+- The owner asked what the Decision Ledger does exactly. While explaining, two claims from the proposal were **corrected**:
+  - Jira comments have no structured Decision element; it exists only in Confluence. Structured decisions come from Confluence pages only.
+  - Confluence search (CQL) cannot filter "pages that contain a decision", so the app must scan page bodies within limits.
+- **Decision (owner): build Decision Ledger.** Recorded in the brief under "Chosen idea".
+
+### Phase 2: design (started)
+- Loaded the `forge-app-builder` skill (plan-only route) and checked the facts the design depends on:
+  - One app can serve Jira and Confluence on one site: one product "required", the other "optional"; the required one governs install, upgrade, uninstall and data residency.
+  - App-based agents and MCP tools only see data in products the app is installed in.
+  - Limits: UI resolver 25 s; actions 55 s; queue consumers and scheduled triggers up to 900 s.
+  - From 5 Jan 2027 (first day of judging), apps with `rovo:mcp` must also define `app.rovo` metadata, or deployments are blocked.
+  - `rovo.isEnabled()` lets the UI hide Rovo features when Rovo is off.
+- `git init -b main` in `D:\projects\codegeist`; copied `builder-rules.md` and `integration-notes.md` templates into `docs/`.
+- Started the architect agent to write `docs/01-design.md`.
+
+### Forge setup (owner)
+- The owner set the Forge CLI analytics choice and logged in from their own terminal.
+- From Claude's process the CLI still asked for the analytics choice: the desktop app keeps its own copy of the `%APPDATA%` settings folder. Saved the same private choice (`usage-analytics false`) in the app's copy; `forge.cmd whoami` then showed the owner logged in (the login itself is shared).
+- The owner created a Forge **Developer Space** (now required before creating an app) and then the app:
+  `forge.cmd create decision-ledger --directory app --preset jira-global-page-issue-panel`
+- Result: `D:\projects\codegeist\app`, App ID `ari:cloud:ecosystem::app/4fe16999-092a-4b02-957a-540c35ec6ede`. Scaffold: a Jira global page and a Jira issue panel (UI Kit), runtime `nodejs26.x`. `forge lint`: no issues. Nothing deployed or installed yet.
+
+### Interruption
+- The Claude session restarted while the architect was working. The architect was stopped before sending its summary, but `docs/01-design.md` was already written in full (875 lines, sections a–p plus sources). Reviewing it now.
+- Noted for the review: the design says runtime `nodejs24.x`, while the scaffold `forge create` produced uses `nodejs26.x`.
+- The owner asked for this project log (`docs/project-log.md`); started it with everything so far.
+
+### Design review by the orchestrator
+- Read the whole design. Must-ship core:
+  - Extraction of Decision elements, including nested ones.
+  - A deterministic matcher with "firm" links (4 rules) and "suggested" links (term overlap above a frozen threshold).
+  - A `jira:issueContext` panel, a `confluence:globalPage` register and a `confluence:globalSettings` admin page with sample data.
+  - A Rovo agent with 3 read-only actions, the same actions in `rovo:mcp`, and `app.rovo` metadata.
+  - A fail-closed permission gate.
+  - Tests and an offline eval with a holdout; production deploy and a clean-site test.
+- Key design choices:
+  - Confluence is the required product and Jira optional.
+  - Forge KVS with custom entities, not Forge SQL.
+  - UI Kit and TypeScript; no egress, no secrets, no Forge LLM.
+- Plan: 12 work packages in waves 0–3 (17–20 Dec); 8 spikes (S1–S8) on 17 Dec; 23 UNVERIFIED assumptions.
+- Checks: every brief rule maps to a design element; no file is owned by two WPs in the same wave; paths are relative to the app root (`app/`, settling O5). Open: runtime 24 vs 26.
+- Started the critic agent (Phase 3), writing `docs/02-design-review.md`.
+- **Decision (owner): category Apps for Software Teams, bonus Best Agents** (design O6). Still open: payment method (O1), second clean site (O2), second test user (O4).
+- **Decision (owner): no payment method for now** (O1). Consequence: the design must keep usage well inside the free allowance (fewer KVS reads, reconcile less often); the risk that Forge pauses the app past the allowance stays open and is tracked in status.
+- **Decision (owner): second test user = the owner's own second Atlassian account**, invited to the demo site (O4). Still open: second clean site (O2).
+- The owner asked whether the compacted playbook steps can be done if we finish early. Agreed, with limits: only before the deadline, no new scopes or entities after 20 Dec, same checks for every addition. Order: second blind judge round, owner holdout and review, stretch features, slides and deployment checklist. Recorded in `docs/status.md`.
+
+### Phase 3: critic
+- Critic finished `docs/02-design-review.md`. **Verdict: ship with fixes**, after a hard scope cut and a 17 Dec go/no-go on two platform questions. Counts: 2 critical, 7 high, 8 medium, 6 low (23).
+- Top findings:
+  - C1: the scope does not fit 4 build days; nothing works end to end until 20 Dec.
+  - C2: cross-product calls and shared storage in a Jira+Confluence app are Preview, with an unresolved 401 reported by another entrant.
+  - H1: billing enforcement could switch the app off.
+  - H2: the app cannot read view-restricted pages.
+  - H3: the register leaks space names and counts.
+  - H4: the "has linked work" flag goes stale when Jira is connected after install.
+  - H5: the stemmer breaks the demo's "caching" query.
+  - H6: several silent breaks in the judge path.
+  - H7: the 17 Dec spike day is overloaded.
+- The critic proposed a minimal version (one queue, no digest shards, sweep, read-through or lock entity, two fewer indexes, no stretch items) and a walking skeleton deployed by 18 Dec evening.
+- Orchestrator spot-checks:
+  - **C2 confirmed.** Read the forum thread (6 Dec, Codegeist entrant, Jira required / Confluence optional, `asApp` Confluence calls from a Jira module return 401 "scope does not match"). Only reply: "this should work", no fix.
+  - **H1 confirmed and more serious than the cost arithmetic.** The official Forge pricing FAQ says "Once pricing takes effect, you'll need to provide billing details to continue using Forge … To avoid service interruptions, ensure you add a payment method." A forum thread (2 Dec) shows a banner "We'll need a payment method before Jan 1, 2027 … otherwise your subscription will be deactivated" even at a $0.00 bill. This affects the owner's "no payment method" decision.
+  - **H5 confirmed** from the design text: the stemmer strips "ing" from "caching" (giving "cach") but leaves "cache" unchanged.
+  - H2: not independently checked; consistent with the cited Atlassian ticket and forum thread.
+- Twelve decisions put to the owner, with recommendations.
+
+## Thu 17 Dec 2026
+
+### Owner decisions on the review
+- **The owner accepted all 12 recommendations:**
+  1. **Add a payment method** (virtual card with a low limit; the owner does this in Atlassian Administration → Billing). This reverses the 16 Dec "no payment method" decision, after the official pricing FAQ and the 1 Jan 2027 banner report.
+  2. Cut to the critic's minimal version; a walking skeleton deployed by 18 Dec evening.
+  3. Plan B if Jira ↔ Confluence calls fail: move the main experience into Confluence (register, issue→decisions lookup page, agent); the Jira panel becomes a link or is dropped. At most one hour trying "Jira required" first.
+  4. Split "firm" into "Linked" (decision names the ticket, or the ticket links the page) and "Related" (page mentions the ticket, or via the epic).
+  5. Keep `rovo:mcp` (manifest only); its live test is not a must-pass.
+  6. Keep runtime `nodejs26.x`; raise memory to 512 MB if the scan needs it.
+  7. TypeScript; rewrite the scaffold's `AGENTS.md` to match.
+  8. Sample data: pages in an existing space the admin picks (no space creation, no space-write scope).
+  9. Restricted pages documented as "not indexed"; demo the permission check with a space the second account cannot open.
+  10. Keep the agent-written holdout, plus 5–10 real cases written by the owner on 20 Dec.
+  11. Confluence live docs: include if the spike shows the API returns them, else "pages only".
+  12. Background reconcile daily (plus page events and "Rescan now").
+- Sent the accepted list to the architect to revise the design (v1.1) and log the changes.
+- Rewrote `app/AGENTS.md` (decision 7). It is generated by `forge create` and read automatically by coding agents. The old version said "vanilla JavaScript", "prefer asUser", "tell the user puns" and how to create apps. The new one says:
+  - TypeScript, with the design's layering rules.
+  - asApp plus the fail-closed permission gate.
+  - Builders edit only the files they own; the manifest is orchestrator-only.
+  - `forge.cmd` on Windows; deploy and install by the orchestrator only.
+  - The test commands.
+
+### Spike S1 prepared (not yet run)
+- Wrote a throwaway test app in `spikes/s1/`, separate from `app/`. It uses the same App ID, targets the development environment only, and declares **no custom entities** (they can never be deleted once deployed). Plain JavaScript, because it is throwaway.
+- What it probes:
+  - A Confluence page trigger records each event and reads the page body as ADF, counting decision items.
+  - A Confluence global page, a Jira issue-context panel and a Rovo agent action each run the same probe: asApp and asUser calls to Confluence and to Jira, reading and writing shared storage (KVS), `authorize().onConfluenceContent().canRead()`, the asUser `pages?id=` gate, and whether the accountId and issue key are present.
+  - The UI also shows `rovo.isEnabled()` and a button that opens the agent.
+- Questions it answers: S1/U2 (cross-product calls), U24 (shared storage), S2/U3–U5 (permission gate, accountId in action context), S4/U8 (events and ADF bodies), S5 (agent and `rovo.open`).
+- `forge lint` first failed: `/rest/api/3/myself` needs `read:jira-user`. Switched that probe to `project/search`, which `read:jira-work` covers. Lint is now clean.
+- Added a root `.gitignore` (`node_modules`, `.env`).
+- Waiting for the owner's approval to deploy to development and install on the demo site.
+
+### Design v1.1
+- The architect delivered `docs/01-design.md` v1.1 (735 lines, slightly shorter than v1.0). It covers all 12 decisions and all critical, high, medium and low findings; section p maps each change to its finding.
+- Highlights:
+  - One queue and 8 functions.
+  - Entities: `decision` and `issueref` only.
+  - Porter stemmer: cache, caching and cached all become `cach`.
+  - Linked, Related and Suggested tiers.
+  - A concrete Plan B in section d2: B1 keeps multi-app without the Jira module; B2 is Confluence-only.
+  - Memory 512 MB.
+  - Issue keys validated when read, so connecting Jira later fixes the gaps tab.
+  - Register leaks closed (asUser visible spaces, no counts outside the admin page).
+  - A parked list for spare time.
+- 17 Dec spikes are S1, S2 and S4 only. Go/no-go at 17:00 IST:
+  - Plan A if storage is shared, Jira→Confluence and Confluence→Jira calls work as the app, and a permission check works in both the Jira resolver and the action.
+  - Otherwise at most an hour on Jira-required, then Plan B1 or B2.
+- Extended the S1 spike to match:
+  - the list endpoint with bodies at limit 10, counting pages that carry an ADF body and their subtypes (live docs);
+  - asUser visible spaces;
+  - the asApp v1 permission check for the viewer;
+  - asUser and asApp "get issue" from the Jira panel.
+  
+  Lint is clean.
+### Spike S1 deployed (owner approved)
+- `forge.cmd deploy -e development` from `spikes/s1/`: lint clean, deployed as development version 2.0.0.
+- Installed into Confluence (required) and then Jira on one-atlas-zlrr.atlassian.net, development environment. `forge install list` shows **one installation ID** (927b0a82-…) with Confluence (required) and Jira listed as connections. First evidence for U1: Jira is a connection on the same installation.
+- The CLI warns "installing a development app to a production site". This is standard for any cloud site; the owner approved development on this site.
+- Next: the owner signs in to the browser pane (id.atlassian.com) or opens the test pages themselves, and edits one page so the trigger fires.
+
+### Spike S1 results (owner signed in to the browser pane)
+- Opened the Confluence test page and the Jira issue panel on MC-53 in the browser pane, and chose "Only necessary" on the cookie banners.
+- Passed:
+  - **G1:** storage is shared between products.
+  - **G2:** Jira→Confluence calls work as the app and as the user.
+  - **G3:** Confluence→Jira calls work.
+  - **G5:** the action reaches both products.
+  - `rovo.open` works from the Jira panel.
+  - The v2 list returns ADF bodies at limit 10, including live docs.
+- **Surprise:** an action's `context` has no `accountId`. The caller is in `context.principal.accountId`, and the first probe skipped its as-user calls because of this. Fixed the probe, redeployed as 2.1.0 (same scopes, no reinstall) and re-ran it through the agent: as-user calls 200 in both products. The payload's accountId matches the principal.
+- The issue key arrives as the string "MC-53".
+- Results are in `docs/03-spikes.md`.
+- Still to run: page events and decision ADF (needs a page edit), the permission-check variants, and user B with restricted content (needs the second account and the Finance space).
+
+- The owner asked me to make the test page instead ("cant u do it?"). They have no personal space, so I created "Decision Ledger test page (safe to delete)" (id 4718593) in the Mobile Development space via the REST API in the browser pane: one decision, mentions MC-53.
+  - The page event arrived in about 1 s, with the version number, and the body showed 1 decision with `state: DECIDED`. Caveat: I wrote the ADF myself, so editor output is still unproven.
+  - The permission checks (Authorize API `canRead`, asUser `pages?id=`, asApp v1 permission check) all work for the admin, from both the Confluence page and the **Jira panel**.
+  - The negative case with user B is still needed for go/no-go.
+
+- The owner approved creating the test content. I made:
+  - the private space FINDL "Finance (Decision Ledger test)", with a decision page (4849665);
+  - a view-restricted decision page in MD (4784139), restricted to the owner only.
+- Neither page produced an event for our app. Added direct reads and redeployed as 2.2.0. As the app, both pages return 404; as the owner, 200; the open page is 200 both ways.
+  - So the app can't see view-restricted pages (H2 confirmed) or spaces it hasn't been given access to.
+  - For the decision-9 demo, the Finance space must grant the app access but not user B.
+
+- The owner approved granting the app access to FINDL. I added view permission for the app user `decision-ledger`. The app can now read the Finance page (200); the restricted page stays 404. The space holds only the owner and apps.
+
+- **Correction to what I told the owner on 16 Dec:** I said "no new scopes or storage entities after 20 Dec". Too strict. Judges install only after the deadline, so a scope change before then affects only our own installs. v1.1's rule: manifest changes allowed until 22 Dec 12:00 IST, each followed by a full clean-site install test, frozen from the deadline. Entities stay additive-only because deployed entities can't be deleted.
+
+## Sat 19 Dec 2026
+
+- Nothing was built on 18 Dec (no session). About 1.5 days behind plan.
+- The owner asked how to log in as the second user. Gave step-by-step invite instructions (`+test` email alias, accept in a private window). Updated the spike to 2.3.0 so the log records all three gate variants per test page, with a hash of the viewer id. Admin baseline: all true on all three pages.
+- The owner asked how much longer the build will take. Answer: about 3.5 days are left; re-planned to wave 1 today, wave 2 on 20 Dec, production + judge round on 21 Dec, video + submit on 22 Dec.
+- **Owner decision: declare Plan A and start building now**, without waiting for the user-B negative test (which only affects the gate implementation).
+- Added design section **d3** (spike results overriding older text): the Authorize API `canRead` gate with asUser `pages?id=` fallback; actions read the caller from `context.principal.accountId`; no live-doc event triggers; restricted content is invisible to the app.
+- Filled the real commands into `docs/builder-rules.md`, plus project rules. Saved the spike ADF as `app/test/fixtures/adf/spike-decision.json`.
+- Spawned the WP0 builder (foundation: manifest with frozen entities, contracts, config, validators, fakes, handler and UI stubs).
+- **WP0 verified by me:** `npm run check` → 8 test files, **133/133 tests pass**, typecheck clean; eval has no scenarios yet (exit 0). Manifest spot-checked: all modules, three action functions (Forge doesn't tell a shared handler which action called it), `rovo:mcp`, entities `decision` and `issueref` with e7 indexes.
+  - `forge.cmd lint` could not run: the Forge login has expired in my session too (NOT_LOGGED_IN). The owner needs to run `forge login` again.
+  - Builder deviations accepted: `app.rovo` is commented out because CLI 16.2.0 rejects it (needed for `rovo:mcp` from 5 Jan 2027; check on the first deploy); no `noEmit` in tsconfig (Forge's ts-loader needs output); thin UI entry files.
+- Spawned **wave 1** in parallel, with no file overlap: WP1 extraction/refs/dates, WP2 matcher + Porter, WP3 platform adapters + gate, WP4 indexing pipeline, WP5 query service + issue resolver + crude panel.
+- **WP1 verified by me** (extraction, refs, dates): WP1 tests + layering test → 5 files, **139/139 pass**. The real fixture gives 1 DECIDED decision with key MC-53; 300-decision page < 200 ms; fuzzed mutations never throw. Open: editor-made Jira macro and smart-link shapes still unverified (U6/U7); a key split across differently formatted text (e.g. bold "MC-" + "53") is not found. Failures elsewhere in the tree at that moment were in WP5's in-progress files.
+- **WP4 verified by me** (indexing pipeline): `test/services/indexing` → 7 files, **98/98 pass**. Wired to WP1's extractor and WP3's platform. Untested live: the queue consumer's event shape, retry, concurrency 1, and a real scan finishing (W4-5).
+  - Note: WP1's and WP2's wall-clock performance tests failed once under heavy parallel CPU load. I'll re-run the full suite once wave 1 is quiet; if they're flaky, they get a looser bound or move to the eval.
+- **WP3 verified by me** (platform adapters + gate): platform + contracts tests → 10 files, **143/143 pass**. The Authorize API takes one page id per call, so the gate checks pages one by one (concurrency 10, cap 40). A 429 from the permission check reads as "no", which hides rather than leaks. The gate adds an identity guard via `__getRuntime().aaid`, an internal Forge API; it proceeds if that is undefined. Must be checked live in the action path.
+- **WP5 verified by me** (query service, issue resolver, crude panel): `test/services/query` → 8 files, **62/62 pass**, including the two-viewer leak test. New additive KVS key `ls:<pageId>` stops repeat "updating" jobs for remote-linked pages with no decisions.
+- I removed one obsolete WP0 stub test case ("empty result"), which WP5's real resolver replaced (W5-2). The two security cases in that block stay.
+- **WP2 verified** (matcher + Porter): 214 tests. "Caching" queries hit through the stem `cach`. 2,000-entry corpus: classify + match + find in 8.2 ms. Design contradiction found: scenario 2 wants other decisions on Story A's *linked* page under Related, but rule f3 makes them Linked. **Resolution: keep f3**; the sample data (WP8) puts the Related example on a page the story doesn't link (it mentions the epic). The agent prompt must send issue questions to `decisions-for-issue`, not `find-decisions` (vague topics match noise).
+- **Wave 1 complete. Full suite verified by me on a quiet machine:** `npm run check` exit 0: **41 files, 766/766 tests pass**, typecheck clean, eval has no scenarios yet. Earlier timing failures were load-related; they pass now.
+- `forge.cmd lint` is still blocked: NOT_LOGGED_IN. Waiting on the owner's `forge login`, and the OK to deploy.
+- Spawned **wave 2** in parallel (lighter model, contained work): WP6 issue panel UI, WP7 decision register, WP8 admin page + sample data (the Related example goes on a page Story A doesn't link, per the f3 decision), WP9 Rovo actions + prompt (caller from `context.principal`; issue questions routed to `decisions-for-issue`), WP10 offline eval (independent: never reads the matcher code).
+- **WP6 verified by me** (issue panel UI): frontend + format + layering tests → 3 files, **38/38 pass**. Three tiers (Linked open, Related and Suggested behind Show/Hide), plain-language "why" lines, fixed notice wording, the empty state hidden when access is unverified, Retry, and an Ask button with a try/catch fallback. Rendering is not unit-testable (node env); it must be eyeballed on the dev site. The stub tests failing in the full suite belong to WP7 and WP9, which are replacing those stubs now.
+- **WP9 verified by me** (Rovo actions + prompt): actions + contract tests → 4 files, **90/90 pass**. Viewer only from `context.principal.accountId`. URLs kept only for https on the site's own host (site host looked up once per instance, fail closed). Gate down → `error`, never a false "none". The prompt routes work-item questions to `decisions-for-issue` / `check-conflicts`. Paste-ready agent/action YAML is in `docs/manifest-rovo.yml` (descriptions only), to merge at integration. To check on dev: site-host detection and links in answers (W9-4).
+- **WP7 verified by me** (Decision Register): register service, resolver and page tests → 4 files, **89/89 pass**, including the two-viewer leak test on every tab and filter, with no totals anywhere. The text filter is stemmed AND with prefixes; search by issue key isn't supported. The page tests use `react-test-renderer`, which is only present as a dependency of `@forge/react`. Accepted for now rather than adding a dependency on the deadline (W7-2). Live checks needed: Select/Textfield change shapes, `/browse/KEY` links from Confluence, asUser visible spaces (W7-3).
+- **WP8 verified by me** (admin page + sample data): `test/services/sample*` → 4 files, **69/69 pass**. Typecheck clean. The sample content goes through the real extractor, indexer and matcher, and produces Linked, Related (via the epic) and Suggested, also in the no-epic fallback. Steps are resumable and idempotent, create-only, and pause after 12 s to stay clear of the resolver limit. The chosen space and project are checked against the admin's own lists. Admin-only access relies on `confluence:globalSettings` being admin-only (U12, unverified). Live checks needed (W8-2): parent/no-epic behaviour, decisions inside a table cell and a panel accepted by Confluence, absolute page URLs.
+- Removed the obsolete stub-shape cases for the register, admin and action handlers from `test/handlers/stubs.test.ts` (W7-1, W8-1, W9-1). The input-validation and identity cases stay: 8/8 pass. The "e8 values" contract test passes now (5/5); it was probably WP10 trying tuning values mid-grid.
+- **WP10 eval delivered:** 21 scenarios, 118 queries. Rule conformance 86/87; Suggested precision@3 11/12 and recall 11/13; find precision 25/30 and recall 25/26; **leaks 0 of 372 probes**. Numbers are indicative (one author, tuned on the same set); the 21 Dec holdout and owner cases are the real test.
+- Applied `findThreshold` 0.12 → **0.20** per the grid (precision 0.83 → 0.93, recall unchanged) and updated the WP0 pin. Re-ran match/services/contracts: **30 files, 470/470 pass**.
+- Cross-site remote-link gap (W10-1) sent back to the WP5 builder: trust a link only when its host equals the stored page URL host. **In progress when the usage limit hit.** On resume: check its report, run `npm run check`.
+- **Usage limit reached (19 Dec).** Remaining: verify the W10-1 fix; full `npm run check`; owner `forge login`; lint; merge `docs/manifest-rovo.yml` into the manifest; deploy to development once the owner says yes (replaces the spike; entities permanent); walking skeleton and live checks (W4-5, W7-3, W8-2, W9-4, L3 user B).
+- **W10-1 fixed and verified.** The WP5 builder made `query.ts` trust a remote link only when its host matches the page's stored URL host (or the host Confluence reports for an unindexed page). Foreign, relative and unparsable links are dropped before tiers, the gate and jobs; 5 new tests. The `knownGap` flag was removed from the eval scenario.
+- **Full check verified by me after all of waves 1 and 2:** `npm run check` exit 0: **52 test files, 1041/1041 tests pass**; typecheck clean; **eval 124/124 pass** (leaks 0).
+- Build is code-complete for the must-ship list, offline. Next: owner `forge login` → lint → merge `docs/manifest-rovo.yml` → deploy to development (owner OK) → live checks.

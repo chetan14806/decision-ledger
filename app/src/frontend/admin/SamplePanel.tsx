@@ -1,0 +1,121 @@
+// "Create sample data": pick a space and a Jira project, create, watch progress, then follow the direct links.
+import React, { useEffect, useState } from 'react';
+import { Heading, Inline, Label, LoadingButton, Link, ProgressBar, SectionMessage, Select, Spinner, Stack, Text } from '@forge/react';
+import { invoke } from '@forge/bridge';
+import type { ResolverApi } from '../../contracts/resolverApi';
+import type { SampleState } from '../../contracts/types';
+import { errorOf, sampleProgress } from './format';
+
+type Targets = ResolverApi['listSampleTargets']['result'];
+type Option = { label: string; value: string };
+
+interface Props {
+  sample: SampleState;
+  creating: boolean;
+  onCreate: (spaceId: string, projectKey: string) => void;
+}
+
+export const SamplePanel = ({ sample, creating, onCreate }: Props) => {
+  const [targets, setTargets] = useState<Targets | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [spaceId, setSpaceId] = useState<string | undefined>(undefined);
+  const [projectKey, setProjectKey] = useState<string | undefined>(undefined);
+
+  const finished = sample.status === 'done';
+  useEffect(() => {
+    if (finished) return; // nothing to pick once the sample exists
+    invoke('listSampleTargets', {}).then(
+      (r) => {
+        const e = errorOf(r);
+        if (e) setLoadError(e.message);
+        else setTargets(r as Targets);
+      },
+      () => setLoadError('Could not load spaces and projects.'),
+    );
+  }, [finished]);
+
+  const spaceOptions: Option[] = (targets?.spaces ?? []).map((s) => ({ label: `${s.name} (${s.key})`, value: s.id }));
+  const projectOptions: Option[] = (targets?.projects ?? []).map((p) => ({ label: `${p.name} (${p.key})`, value: p.key }));
+  const progress = sampleProgress(sample);
+  const showProgress = creating || sample.status === 'running' || sample.status === 'partial';
+
+  return (
+    <Stack space="space.150">
+      <Heading size="medium">Sample data</Heading>
+      <Text>
+        Creates 4 work items labelled decision-ledger-sample, with a title that starts with [Sample], and 3 Confluence pages under
+        "[Sample] Decision Ledger demo (safe to delete)". Nothing that exists is changed or deleted. Run it again and it carries on
+        or does nothing.
+      </Text>
+
+      {finished ? null : loadError ? (
+        <SectionMessage appearance="warning" title="Sample data is not available yet">
+          <Text>{loadError}</Text>
+        </SectionMessage>
+      ) : !targets ? (
+        <Spinner />
+      ) : (
+        <Stack space="space.100">
+          <Label labelFor="sample-space">Confluence space</Label>
+          <Select
+            inputId="sample-space"
+            options={spaceOptions}
+            placeholder="Choose a space"
+            isSearchable
+            onChange={(o: Option | null) => setSpaceId(o?.value)}
+          />
+          <Label labelFor="sample-project">Jira project</Label>
+          <Select
+            inputId="sample-project"
+            options={projectOptions}
+            placeholder="Choose a project"
+            isSearchable
+            onChange={(o: Option | null) => setProjectKey(o?.value)}
+          />
+          <Inline>
+            <LoadingButton
+              appearance="primary"
+              isLoading={creating}
+              isDisabled={!spaceId || !projectKey}
+              onClick={() => (spaceId && projectKey ? onCreate(spaceId, projectKey) : undefined)}
+            >
+              Create sample data
+            </LoadingButton>
+          </Inline>
+        </Stack>
+      )}
+
+      {showProgress ? (
+        <Stack space="space.050">
+          <ProgressBar value={progress.total === 0 ? 0 : progress.done / progress.total} />
+          <Text>
+            {String(progress.done)} of {String(progress.total)} steps finished
+          </Text>
+        </Stack>
+      ) : null}
+
+      {sample.message ? (
+        <SectionMessage appearance={sample.status === 'done' ? 'success' : sample.status === 'running' ? 'information' : 'warning'}>
+          <Text>{sample.message}</Text>
+        </SectionMessage>
+      ) : null}
+
+      {sample.fieldErrors && sample.fieldErrors.length > 0 ? (
+        <SectionMessage appearance="error" title="Jira refused these fields">
+          <Text>{sample.fieldErrors.join(', ')}</Text>
+        </SectionMessage>
+      ) : null}
+
+      {sample.links.length > 0 ? (
+        <Stack space="space.050">
+          <Heading size="small">What was created</Heading>
+          {sample.links.map((l) => (
+            <Link key={l.url} href={l.url} openNewTab>
+              {l.label}
+            </Link>
+          ))}
+        </Stack>
+      ) : null}
+    </Stack>
+  );
+};

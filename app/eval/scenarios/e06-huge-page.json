@@ -1,0 +1,104 @@
+{
+  "id": "e06-huge-page",
+  "category": "edge",
+  "title": "300 decisions and about 3 MB of text on one page; a page over the size limit",
+  "description": "The page keeps the first 200 decisions (maxDecisionsPerPage). The issue links it: Linked shows the first 20 (linkedCap) in order (all tie on date, so id ascending) with a CAPPED notice. A second linked page declares 9 MB: it is skipped, indexing does not fail and nothing from it shows.",
+  "spaces": [
+    {
+      "id": "s-eng",
+      "key": "ENG",
+      "name": "Engineering"
+    }
+  ],
+  "pages": [
+    {
+      "id": "mega",
+      "spaceId": "s-eng",
+      "title": "Mega decision log",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": null,
+      "generate": {
+        "decisions": 300,
+        "textTemplate": "Decision number {n} about service component {n}.",
+        "padBytes": 3000000
+      }
+    },
+    {
+      "id": "big",
+      "spaceId": "s-eng",
+      "title": "Too big to index",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": null,
+      "tooLarge": true
+    }
+  ],
+  "issues": [
+    {
+      "key": "HUGE-1",
+      "summary": "Review the decision log",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    }
+  ],
+  "remoteLinks": {
+    "HUGE-1": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:mega}/Mega+decision+log"
+      },
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:big}/Too+big+to+index"
+      }
+    ]
+  },
+  "viewers": {
+    "viewer-a": {
+      "readablePages": "*",
+      "viewableIssues": "*"
+    }
+  },
+  "queries": [
+    {
+      "id": "capped",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "HUGE-1",
+      "expect": {
+        "linked": [
+          "mega:d-001",
+          "mega:d-002",
+          "mega:d-003",
+          "mega:d-004",
+          "mega:d-005",
+          "mega:d-006",
+          "mega:d-007",
+          "mega:d-008",
+          "mega:d-009",
+          "mega:d-010",
+          "mega:d-011",
+          "mega:d-012",
+          "mega:d-013",
+          "mega:d-014",
+          "mega:d-015",
+          "mega:d-016",
+          "mega:d-017",
+          "mega:d-018",
+          "mega:d-019",
+          "mega:d-020"
+        ],
+        "related": [],
+        "ordered": true,
+        "noticesInclude": [
+          "CAPPED"
+        ],
+        "mustNotContain": [
+          "big",
+          "mega:d-201",
+          "mega:d-300"
+        ],
+        "maxLinked": 20
+      }
+    }
+  ]
+}

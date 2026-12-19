@@ -1,0 +1,234 @@
+{
+  "id": "e03-dates",
+  "category": "edge",
+  "title": "Inline dates versus the ticket date; page-date fallback; earliest inline date wins",
+  "description": "One page linked from two issues created on different days. newerThanIssue: inline date after created is true, at or before is false; with no inline date the page version date gives false when older than the ticket and \"maybe\" otherwise (f4).",
+  "spaces": [
+    {
+      "id": "s-eng",
+      "key": "ENG",
+      "name": "Engineering"
+    }
+  ],
+  "pages": [
+    {
+      "id": "dated",
+      "spaceId": "s-eng",
+      "title": "Dated decisions",
+      "versionCreatedAt": "2026-11-20T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-a"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "a",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Decision with an inline date "
+                  },
+                  {
+                    "type": "date",
+                    "attrs": {
+                      "timestamp": "1794700800000"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": "."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "b",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Decision with a later inline date "
+                  },
+                  {
+                    "type": "date",
+                    "attrs": {
+                      "timestamp": "1796860800000"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": "."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "c",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Decision with no inline date at all."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "d",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Decision with two dates "
+                  },
+                  {
+                    "type": "date",
+                    "attrs": {
+                      "timestamp": "1796428800000"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": " and an earlier one "
+                  },
+                  {
+                    "type": "date",
+                    "attrs": {
+                      "timestamp": "1794268800000"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": "."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "e",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Decision dated on the same day the ticket was created "
+                  },
+                  {
+                    "type": "date",
+                    "attrs": {
+                      "timestamp": "1796083200000"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": "."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "issues": [
+    {
+      "key": "DT-1",
+      "summary": "Created on 1 December",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01T00:00:00Z"
+    },
+    {
+      "key": "DT-2",
+      "summary": "Created on 1 October",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-10-01T00:00:00Z"
+    }
+  ],
+  "remoteLinks": {
+    "DT-1": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:dated}/Dated+decisions"
+      }
+    ],
+    "DT-2": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:dated}/Dated+decisions"
+      }
+    ]
+  },
+  "viewers": {
+    "viewer-a": {
+      "readablePages": "*",
+      "viewableIssues": "*"
+    }
+  },
+  "queries": [
+    {
+      "id": "dt1",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "DT-1",
+      "expect": {
+        "linked": [
+          "dated:a",
+          "dated:b",
+          "dated:c",
+          "dated:d",
+          "dated:e"
+        ],
+        "related": [],
+        "newerThanIssue": {
+          "dated:a": false,
+          "dated:b": true,
+          "dated:c": false,
+          "dated:d": false,
+          "dated:e": false
+        }
+      }
+    },
+    {
+      "id": "dt2",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "DT-2",
+      "expect": {
+        "linked": [
+          "dated:a",
+          "dated:b",
+          "dated:c",
+          "dated:d",
+          "dated:e"
+        ],
+        "related": [],
+        "newerThanIssue": {
+          "dated:a": true,
+          "dated:b": true,
+          "dated:c": "maybe",
+          "dated:d": true,
+          "dated:e": true
+        }
+      }
+    }
+  ]
+}

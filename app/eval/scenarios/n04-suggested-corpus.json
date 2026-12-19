@@ -1,0 +1,836 @@
+{
+  "id": "n04-suggested-corpus",
+  "category": "normal",
+  "title": "Suggested and find-decisions over a 12-decision corpus with no links at all",
+  "description": "No issue keys anywhere, so every result comes from text similarity. Twelve issues (10 with one relevant decision, 2 with none) and ten topic searches. Relevance labels are the author's judgement, including pairs with little word overlap (throttle vs rate limited, screen reader vs accessibility).",
+  "spaces": [
+    {
+      "id": "s-eng",
+      "key": "ENG",
+      "name": "Engineering"
+    }
+  ],
+  "pages": [
+    {
+      "id": "arch",
+      "spaceId": "s-eng",
+      "title": "Architecture decisions",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Architecture decisions"
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-rls"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "rls",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Use Postgres row-level security for tenant isolation; no tenant filters in application code."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "srch",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The search index is rebuilt every night from the primary database."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "notes",
+      "spaceId": "s-eng",
+      "title": "Platform meeting notes",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Platform meeting notes"
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-fx"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "fx",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Cache exchange rates from the rates provider for 24 hours; invoices read only cached rates."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "hook",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Retry failed webhook deliveries with exponential backoff, up to 6 attempts over 24 hours."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec",
+      "spaceId": "s-eng",
+      "title": "Security decisions",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Security decisions"
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-tok"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "tok",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Rotate API tokens every 90 days and revoke tokens that have not been used for 30 days."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "rate",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Public APIs are rate limited to 100 requests per minute per API token."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "eng",
+      "spaceId": "s-eng",
+      "title": "Engineering practices",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Engineering practices"
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-log"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "log",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "All services emit structured JSON logs with a correlation id; customer data is never written to free-text logs."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "mig",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Database schema migrations run through Flyway in the deploy pipeline; manual migrations in production are not allowed."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "flag",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Feature flags are removed within two sprints after the full rollout."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "data",
+      "spaceId": "s-eng",
+      "title": "Data and privacy",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Data and privacy"
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-keep"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "keep",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Customer data is retained for 13 months and then anonymised."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "std",
+      "spaceId": "s-eng",
+      "title": "Mobile and web standards",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Mobile and web standards"
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-ios"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "ios",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The mobile app supports the last two major iOS versions."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "a11y",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "All new UI components must meet WCAG 2.1 AA and pass the automated axe checks."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "issues": [
+    {
+      "key": "SUG-1",
+      "summary": "Add tenant_id filter to the reports query",
+      "description": "Reports currently return rows for all customers. Filter by tenant.",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "SUG-2",
+      "summary": "Cache currency exchange rates for invoices",
+      "description": "Every invoice calls the rates provider.",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "SUG-3",
+      "summary": "Rotate API tokens for the partner integration",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "SUG-4",
+      "summary": "Webhook deliveries are lost when the partner endpoint is down",
+      "description": "We should retry failed deliveries.",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "SUG-5",
+      "summary": "Add logging for payment failures",
+      "description": "Support cannot trace a failed payment across services.",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "SUG-6",
+      "summary": "Delete old customer records after 13 months",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "SUG-7",
+      "summary": "Throttle the public API per client",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "SUG-8",
+      "summary": "Improve checkout button contrast for screen reader users",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "SUG-9",
+      "summary": "Upgrade the build to Java 21",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "SUG-10",
+      "summary": "Redesign the onboarding email",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "SUG-11",
+      "summary": "Run the migration for the new invoices table",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "SUG-12",
+      "summary": "Rebuild the search index faster",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    }
+  ],
+  "viewers": {
+    "viewer-a": {
+      "readablePages": "*",
+      "viewableIssues": "*"
+    }
+  },
+  "queries": [
+    {
+      "id": "sug-1",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "SUG-1",
+      "expect": {
+        "linked": [],
+        "related": [],
+        "suggested": [
+          "arch:rls"
+        ]
+      }
+    },
+    {
+      "id": "sug-2",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "SUG-2",
+      "expect": {
+        "linked": [],
+        "related": [],
+        "suggested": [
+          "notes:fx"
+        ]
+      }
+    },
+    {
+      "id": "sug-3",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "SUG-3",
+      "expect": {
+        "linked": [],
+        "related": [],
+        "suggested": [
+          "sec:tok"
+        ]
+      }
+    },
+    {
+      "id": "sug-4",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "SUG-4",
+      "expect": {
+        "linked": [],
+        "related": [],
+        "suggested": [
+          "notes:hook"
+        ]
+      }
+    },
+    {
+      "id": "sug-5",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "SUG-5",
+      "expect": {
+        "linked": [],
+        "related": [],
+        "suggested": [
+          "eng:log"
+        ]
+      }
+    },
+    {
+      "id": "sug-6",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "SUG-6",
+      "expect": {
+        "linked": [],
+        "related": [],
+        "suggested": [
+          "data:keep"
+        ]
+      }
+    },
+    {
+      "id": "sug-7",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "SUG-7",
+      "expect": {
+        "linked": [],
+        "related": [],
+        "suggested": [
+          "sec:rate"
+        ]
+      }
+    },
+    {
+      "id": "sug-8",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "SUG-8",
+      "expect": {
+        "linked": [],
+        "related": [],
+        "suggested": [
+          "std:a11y"
+        ]
+      }
+    },
+    {
+      "id": "sug-9",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "SUG-9",
+      "expect": {
+        "linked": [],
+        "related": [],
+        "suggested": []
+      }
+    },
+    {
+      "id": "sug-10",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "SUG-10",
+      "expect": {
+        "linked": [],
+        "related": [],
+        "suggested": []
+      }
+    },
+    {
+      "id": "sug-11",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "SUG-11",
+      "expect": {
+        "linked": [],
+        "related": [],
+        "suggested": [
+          "eng:mig"
+        ]
+      }
+    },
+    {
+      "id": "sug-12",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "SUG-12",
+      "expect": {
+        "linked": [],
+        "related": [],
+        "suggested": [
+          "arch:srch"
+        ]
+      }
+    },
+    {
+      "id": "find-1",
+      "kind": "find",
+      "viewer": "viewer-a",
+      "topic": "caching exchange rates",
+      "expect": {
+        "found": [
+          "notes:fx"
+        ]
+      },
+      "limit": 3
+    },
+    {
+      "id": "find-2",
+      "kind": "find",
+      "viewer": "viewer-a",
+      "topic": "tenant isolation",
+      "expect": {
+        "found": [
+          "arch:rls"
+        ]
+      },
+      "limit": 3
+    },
+    {
+      "id": "find-3",
+      "kind": "find",
+      "viewer": "viewer-a",
+      "topic": "how long do we keep customer data",
+      "expect": {
+        "found": [
+          "data:keep"
+        ]
+      },
+      "limit": 3
+    },
+    {
+      "id": "find-4",
+      "kind": "find",
+      "viewer": "viewer-a",
+      "topic": "API token rotation",
+      "expect": {
+        "found": [
+          "sec:tok"
+        ]
+      },
+      "limit": 3
+    },
+    {
+      "id": "find-5",
+      "kind": "find",
+      "viewer": "viewer-a",
+      "topic": "webhook retries",
+      "expect": {
+        "found": [
+          "notes:hook"
+        ]
+      },
+      "limit": 3
+    },
+    {
+      "id": "find-6",
+      "kind": "find",
+      "viewer": "viewer-a",
+      "topic": "database migrations",
+      "expect": {
+        "found": [
+          "eng:mig"
+        ]
+      },
+      "limit": 3
+    },
+    {
+      "id": "find-7",
+      "kind": "find",
+      "viewer": "viewer-a",
+      "topic": "structured logging",
+      "expect": {
+        "found": [
+          "eng:log"
+        ]
+      },
+      "limit": 3
+    },
+    {
+      "id": "find-8",
+      "kind": "find",
+      "viewer": "viewer-a",
+      "topic": "kubernetes autoscaling",
+      "expect": {
+        "found": []
+      },
+      "limit": 3
+    },
+    {
+      "id": "find-9",
+      "kind": "find",
+      "viewer": "viewer-a",
+      "topic": "accessibility WCAG",
+      "expect": {
+        "found": [
+          "std:a11y"
+        ]
+      },
+      "limit": 3
+    },
+    {
+      "id": "find-10",
+      "kind": "find",
+      "viewer": "viewer-a",
+      "topic": "feature flag cleanup",
+      "expect": {
+        "found": [
+          "eng:flag"
+        ]
+      },
+      "limit": 3
+    },
+    {
+      "id": "find-11",
+      "kind": "find",
+      "viewer": "viewer-a",
+      "topic": "caching",
+      "expect": {
+        "found": [
+          "notes:fx"
+        ]
+      },
+      "limit": 3
+    },
+    {
+      "id": "find-12",
+      "kind": "find",
+      "viewer": "viewer-a",
+      "topic": "tokens",
+      "expect": {
+        "found": [
+          "sec:tok",
+          "sec:rate"
+        ]
+      },
+      "limit": 3
+    },
+    {
+      "id": "find-13",
+      "kind": "find",
+      "viewer": "viewer-a",
+      "topic": "retention",
+      "expect": {
+        "found": [
+          "data:keep"
+        ]
+      },
+      "limit": 3
+    },
+    {
+      "id": "find-14",
+      "kind": "find",
+      "viewer": "viewer-a",
+      "topic": "logging",
+      "expect": {
+        "found": [
+          "eng:log"
+        ]
+      },
+      "limit": 3
+    },
+    {
+      "id": "find-15",
+      "kind": "find",
+      "viewer": "viewer-a",
+      "topic": "WCAG",
+      "expect": {
+        "found": [
+          "std:a11y"
+        ]
+      },
+      "limit": 3
+    },
+    {
+      "id": "find-16",
+      "kind": "find",
+      "viewer": "viewer-a",
+      "topic": "migrations",
+      "expect": {
+        "found": [
+          "eng:mig"
+        ]
+      },
+      "limit": 3
+    },
+    {
+      "id": "find-17",
+      "kind": "find",
+      "viewer": "viewer-a",
+      "topic": "What did we agree on webhooks?",
+      "expect": {
+        "found": [
+          "notes:hook"
+        ]
+      },
+      "limit": 3
+    },
+    {
+      "id": "find-18",
+      "kind": "find",
+      "viewer": "viewer-a",
+      "topic": "Do we have a policy for feature flags?",
+      "expect": {
+        "found": [
+          "eng:flag"
+        ]
+      },
+      "limit": 3
+    }
+  ]
+}

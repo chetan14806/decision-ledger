@@ -1,0 +1,175 @@
+{
+  "id": "n03-related-via-epic",
+  "category": "normal",
+  "title": "Related through the parent epic and on the epic itself",
+  "description": "A page names the epic outside its decisions. Child stories see its decisions as Related (VIA_PARENT); the epic sees them as Related (PAGE_MENTIONS_ISSUE); an unrelated story sees nothing.",
+  "spaces": [
+    {
+      "id": "s-eng",
+      "key": "ENG",
+      "name": "Engineering"
+    }
+  ],
+  "pages": [
+    {
+      "id": "road",
+      "spaceId": "s-eng",
+      "title": "Search roadmap",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Scope"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The scope of EP-1 is the new search box and result page."
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-s1"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "s1",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Use the managed search service instead of self-hosting."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "issues": [
+    {
+      "key": "EP-1",
+      "summary": "Search revamp",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "EP-2",
+      "summary": "Add typo tolerance to the search box",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01",
+      "parent": "EP-1"
+    },
+    {
+      "key": "EP-3",
+      "summary": "Highlight matches in results",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01",
+      "parent": "EP-1"
+    },
+    {
+      "key": "EP-9",
+      "summary": "Rework the invoice PDF layout",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    }
+  ],
+  "viewers": {
+    "viewer-a": {
+      "readablePages": "*",
+      "viewableIssues": "*"
+    }
+  },
+  "queries": [
+    {
+      "id": "child-1",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "EP-2",
+      "expect": {
+        "linked": [],
+        "related": [
+          "road:s1"
+        ],
+        "reasons": {
+          "road:s1": [
+            "VIA_PARENT"
+          ]
+        }
+      }
+    },
+    {
+      "id": "child-2",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "EP-3",
+      "expect": {
+        "linked": [],
+        "related": [
+          "road:s1"
+        ],
+        "reasons": {
+          "road:s1": [
+            "VIA_PARENT"
+          ]
+        }
+      }
+    },
+    {
+      "id": "epic",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "EP-1",
+      "expect": {
+        "linked": [],
+        "related": [
+          "road:s1"
+        ],
+        "reasons": {
+          "road:s1": [
+            "PAGE_MENTIONS_ISSUE"
+          ]
+        }
+      }
+    },
+    {
+      "id": "unrelated",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "EP-9",
+      "expect": {
+        "linked": [],
+        "related": [],
+        "suggested": []
+      }
+    }
+  ]
+}

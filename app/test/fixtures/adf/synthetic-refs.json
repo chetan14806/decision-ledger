@@ -1,0 +1,133 @@
+{
+ "type": "doc",
+ "version": 1,
+ "content": [
+  {
+   "type": "heading",
+   "attrs": {
+    "level": 2
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Release MC-10 notes"
+    }
+   ]
+  },
+  {
+   "type": "paragraph",
+   "content": [
+    {
+     "type": "text",
+     "text": "Plain MC-11, bold "
+    },
+    {
+     "type": "text",
+     "text": "MC-12",
+     "marks": [
+      {
+       "type": "strong"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": ", code "
+    },
+    {
+     "type": "text",
+     "text": "MC-13",
+     "marks": [
+      {
+       "type": "code"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": ", "
+    },
+    {
+     "type": "text",
+     "text": "UTF-8 ISO-9001 COVID-19 Q3-2026 CVE-2024-1234 xMC-14 MC-15x",
+     "marks": []
+    }
+   ]
+  },
+  {
+   "type": "paragraph",
+   "content": [
+    {
+     "type": "inlineCard",
+     "attrs": {
+      "url": "https://example.atlassian.net/jira/software/projects/MC/boards/1?selectedIssue=MC-16"
+     }
+    },
+    {
+     "type": "inlineCard",
+     "attrs": {
+      "url": "https://other.atlassian.net/browse/OT-17"
+     }
+    },
+    {
+     "type": "inlineExtension",
+     "attrs": {
+      "extensionType": "com.atlassian.confluence.macro.core",
+      "extensionKey": "jira",
+      "parameters": {
+       "macroParams": {
+        "key": {
+         "value": "MC-18"
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "type": "extension",
+   "attrs": {
+    "extensionType": "com.atlassian.confluence.macro.core",
+    "extensionKey": "jira",
+    "parameters": {
+     "macroParams": {
+      "key": {
+       "value": "MC-19"
+      }
+     }
+    }
+   }
+  },
+  {
+   "type": "codeBlock",
+   "content": [
+    {
+     "type": "text",
+     "text": "MC-20"
+    }
+   ]
+  },
+  {
+   "type": "decisionList",
+   "attrs": {
+    "localId": "l-r"
+   },
+   "content": [
+    {
+     "type": "decisionItem",
+     "attrs": {
+      "localId": "d-r",
+      "state": "DECIDED"
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Decision names MC-21 only."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

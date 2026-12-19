@@ -1,0 +1,73 @@
+{
+  "id": "e01-nesting-and-containers",
+  "category": "edge",
+  "title": "Decisions in every container kind, 40 levels deep, and past the depth cap",
+  "description": "All decisions sit on a page that NEST-1 links, so every one that is extracted must be Linked. The 130-level decision is beyond maxDepth (100): the page must still index without error and the decision is allowed but not required.",
+  "spaces": [
+    {
+      "id": "s-eng",
+      "key": "ENG",
+      "name": "Engineering"
+    }
+  ],
+  "pages": [
+    {
+      "id": "bag",
+      "spaceId": "s-eng",
+      "title": "Everything bagel",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {"type":"doc","version":1,"content":[{"type":"decisionList","attrs":{"localId":"l-top"},"content":[{"type":"decisionItem","attrs":{"localId":"top","state":"DECIDED"},"content":[{"type":"text","text":"Top-level decision."}]}]},{"type":"table","attrs":{"isNumberColumnEnabled":false,"layout":"default"},"content":[{"type":"tableRow","content":[{"type":"tableCell","attrs":{},"content":[{"type":"decisionList","attrs":{"localId":"l-tcell"},"content":[{"type":"decisionItem","attrs":{"localId":"tcell","state":"DECIDED"},"content":[{"type":"text","text":"Decision inside a table cell."}]}]}]}]}]},{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"decisionList","attrs":{"localId":"l-inpanel"},"content":[{"type":"decisionItem","attrs":{"localId":"inpanel","state":"DECIDED"},"content":[{"type":"text","text":"Decision inside a panel."}]}]}]},{"type":"expand","attrs":{"title":"Details"},"content":[{"type":"decisionList","attrs":{"localId":"l-inexpand"},"content":[{"type":"decisionItem","attrs":{"localId":"inexpand","state":"DECIDED"},"content":[{"type":"text","text":"Decision inside an expand."}]}]}]},{"type":"table","attrs":{"isNumberColumnEnabled":false,"layout":"default"},"content":[{"type":"tableRow","content":[{"type":"tableCell","attrs":{},"content":[{"type":"nestedExpand","attrs":{"title":"More"},"content":[{"type":"decisionList","attrs":{"localId":"l-nested"},"content":[{"type":"decisionItem","attrs":{"localId":"nested","state":"DECIDED"},"content":[{"type":"text","text":"Decision inside a nested expand."}]}]}]}]}]}]},{"type":"layoutSection","content":[{"type":"layoutColumn","attrs":{"width":50},"content":[{"type":"decisionList","attrs":{"localId":"l-col1"},"content":[{"type":"decisionItem","attrs":{"localId":"col1","state":"DECIDED"},"content":[{"type":"text","text":"Decision in layout column one."}]}]}]},{"type":"layoutColumn","attrs":{"width":50},"content":[{"type":"decisionList","attrs":{"localId":"l-col2"},"content":[{"type":"decisionItem","attrs":{"localId":"col2","state":"DECIDED"},"content":[{"type":"text","text":"Decision in layout column two."}]}]}]}]},{"type":"bodiedExtension","attrs":{"extensionType":"com.atlassian.confluence.macro.core","extensionKey":"details"},"content":[{"type":"decisionList","attrs":{"localId":"l-inext"},"content":[{"type":"decisionItem","attrs":{"localId":"inext","state":"DECIDED"},"content":[{"type":"text","text":"Decision inside a bodied extension."}]}]}]},{"type":"blockquote","content":[{"type":"decisionList","attrs":{"localId":"l-inquote"},"content":[{"type":"decisionItem","attrs":{"localId":"inquote","state":"DECIDED"},"content":[{"type":"text","text":"Decision inside a block quote."}]}]}]},{"type":"bulletList","content":[{"type":"listItem","content":[{"type":"paragraph","content":[{"type":"text","text":"item"}]},{"type":"decisionList","attrs":{"localId":"l-inlist"},"content":[{"type":"decisionItem","attrs":{"localId":"inlist","state":"DECIDED"},"content":[{"type":"text","text":"Decision inside a list item."}]}]}]}]},{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"panel","attrs":{"panelType":"info"},"content":[{"type":"decisionList","attrs":{"localId":"l-deep40"},"content":[{"type":"decisionItem","attrs":{"localId":"deep40","state":"DECIDED"},"content":[{"type":"text","text":"A decision forty levels deep inside nested panels (NEST-1)."}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]},{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"blockquote","content":[{"type":"decisionList","attrs":{"localId":"l-deep130"},"content":[{"type":"decisionItem","attrs":{"localId":"deep130","state":"DECIDED"},"content":[{"type":"text","text":"A decision one hundred and thirty levels deep."}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]},{"type":"unknownFutureNode","attrs":{"x":1},"content":[{"type":"decisionList","attrs":{"localId":"l-future"},"content":[{"type":"decisionItem","attrs":{"localId":"future","state":"DECIDED"},"content":[{"type":"text","text":"Decision inside an unknown future node."}]}]}]}]}
+    }
+  ],
+  "issues": [
+    {
+      "key": "NEST-1",
+      "summary": "Nested decision demo",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    }
+  ],
+  "remoteLinks": {
+    "NEST-1": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:bag}/Everything+bagel"
+      }
+    ]
+  },
+  "viewers": {
+    "viewer-a": {
+      "readablePages": "*",
+      "viewableIssues": "*"
+    }
+  },
+  "queries": [
+    {
+      "id": "nest",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "NEST-1",
+      "expect": {
+        "linked": [
+          "bag:top",
+          "bag:tcell",
+          "bag:inpanel",
+          "bag:inexpand",
+          "bag:nested",
+          "bag:col1",
+          "bag:col2",
+          "bag:inext",
+          "bag:inquote",
+          "bag:inlist",
+          "bag:deep40",
+          "bag:future"
+        ],
+        "related": [],
+        "allow": [
+          "bag:deep130"
+        ]
+      }
+    }
+  ]
+}

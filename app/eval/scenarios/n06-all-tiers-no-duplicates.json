@@ -1,0 +1,210 @@
+{
+  "id": "n06-all-tiers-no-duplicates",
+  "category": "normal",
+  "title": "Linked, Related and Suggested in one answer; a decision appears once",
+  "description": "The Related decision is also textually similar to the issue; it must stay in Related and not repeat under Suggested.",
+  "spaces": [
+    {
+      "id": "s-eng",
+      "key": "ENG",
+      "name": "Engineering"
+    }
+  ],
+  "pages": [
+    {
+      "id": "plink",
+      "spaceId": "s-eng",
+      "title": "Session design",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-s1"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "s1",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Sessions are stored server-side and referenced by an opaque cookie."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "ppar",
+      "spaceId": "s-eng",
+      "title": "Platform epic notes",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Epic TIER-1 groups the session work."
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-r1"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "r1",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Use Redis for all cross-request state such as session lookups."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "psim",
+      "spaceId": "s-eng",
+      "title": "Caching guidelines",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-c1"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "c1",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Cache session lookups for at most 5 minutes in Redis; never cache permission checks."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pnone",
+      "spaceId": "s-eng",
+      "title": "Release cadence",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-q1"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "q1",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "We ship in quarterly release trains."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "issues": [
+    {
+      "key": "TIER-1",
+      "summary": "Session platform",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "TIER-2",
+      "summary": "Cache session lookups in Redis",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01",
+      "parent": "TIER-1"
+    }
+  ],
+  "remoteLinks": {
+    "TIER-2": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:plink}/Session+design"
+      }
+    ]
+  },
+  "viewers": {
+    "viewer-a": {
+      "readablePages": "*",
+      "viewableIssues": "*"
+    }
+  },
+  "queries": [
+    {
+      "id": "all-tiers",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "TIER-2",
+      "expect": {
+        "linked": [
+          "plink:s1"
+        ],
+        "related": [
+          "ppar:r1"
+        ],
+        "suggested": [
+          "psim:c1"
+        ],
+        "mustNotContain": [
+          "pnone"
+        ]
+      }
+    }
+  ]
+}

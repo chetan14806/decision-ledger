@@ -1,0 +1,275 @@
+{
+  "id": "a01-keys-in-code",
+  "category": "adversarial",
+  "title": "Keys inside code blocks and code marks create no link",
+  "description": "COD-1 sits in a code block on the page, COD-2 in an inline code mark inside a decision, COD-4 in inline code in a paragraph. COD-3 is written as plain text (control: Linked).",
+  "spaces": [
+    {
+      "id": "s-eng",
+      "key": "ENG",
+      "name": "Engineering"
+    }
+  ],
+  "pages": [
+    {
+      "id": "c1",
+      "spaceId": "s-eng",
+      "title": "Runbook",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "codeBlock",
+            "content": [
+              {
+                "type": "text",
+                "text": "git log --grep COD-1"
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-d"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "d",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Use the rollback script for incidents."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "c2",
+      "spaceId": "s-eng",
+      "title": "Scripts",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-d"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "d",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Run "
+                  },
+                  {
+                    "type": "text",
+                    "text": "COD-2",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " to reset the cache."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "c3",
+      "spaceId": "s-eng",
+      "title": "Control",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-d"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "d",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Plain text key COD-3 is written in the sentence."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "c4",
+      "spaceId": "s-eng",
+      "title": "Notes",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Inline "
+              },
+              {
+                "type": "text",
+                "text": "COD-4",
+                "marks": [
+                  {
+                    "type": "code"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " in a paragraph."
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-d"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "d",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Keep the notes short."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "issues": [
+    {
+      "key": "COD-1",
+      "summary": "Item COD-1",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "COD-2",
+      "summary": "Item COD-2",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "COD-3",
+      "summary": "Item COD-3",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "COD-4",
+      "summary": "Item COD-4",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    }
+  ],
+  "viewers": {
+    "viewer-a": {
+      "readablePages": "*",
+      "viewableIssues": "*"
+    }
+  },
+  "queries": [
+    {
+      "id": "codeblock",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "COD-1",
+      "expect": {
+        "linked": [],
+        "related": []
+      }
+    },
+    {
+      "id": "codemark-in-decision",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "COD-2",
+      "expect": {
+        "linked": [],
+        "related": []
+      }
+    },
+    {
+      "id": "plain-control",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "COD-3",
+      "expect": {
+        "linked": [
+          "c3:d"
+        ],
+        "related": []
+      }
+    },
+    {
+      "id": "codemark-on-page",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "COD-4",
+      "expect": {
+        "linked": [],
+        "related": []
+      }
+    }
+  ]
+}

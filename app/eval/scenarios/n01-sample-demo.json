@@ -1,0 +1,348 @@
+{
+  "id": "n01-sample-demo",
+  "category": "normal",
+  "title": "Demo scenarios 1 to 4: hero Linked, Related via epic, Suggested, freshness",
+  "description": "Design b: epic E, stories A, B, C and three pages. A links the architecture page (Linked, not newer), B links nothing (Suggested), C is named by a newer decision (Linked, may be newer).",
+  "spaces": [
+    {
+      "id": "s-eng",
+      "key": "ENG",
+      "name": "Engineering"
+    }
+  ],
+  "pages": [
+    {
+      "id": "arch",
+      "spaceId": "s-eng",
+      "title": "Architecture decisions: multi-tenancy",
+      "versionCreatedAt": "2026-11-28T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Multi-tenancy"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Background for epic DL-1: reporting must isolate tenants."
+              }
+            ]
+          },
+          {
+            "type": "table",
+            "attrs": {
+              "isNumberColumnEnabled": false,
+              "layout": "default"
+            },
+            "content": [
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "decisionList",
+                        "attrs": {
+                          "localId": "l-rls"
+                        },
+                        "content": [
+                          {
+                            "type": "decisionItem",
+                            "attrs": {
+                              "localId": "rls",
+                              "state": "DECIDED"
+                            },
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Use Postgres row-level security for tenant isolation; no tenant filters in application code. Decided on "
+                              },
+                              {
+                                "type": "date",
+                                "attrs": {
+                                  "timestamp": "1795824000000"
+                                }
+                              },
+                              {
+                                "type": "text",
+                                "text": "."
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "notes",
+      "spaceId": "s-eng",
+      "title": "Platform meeting notes",
+      "versionCreatedAt": "2026-11-25T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Billing"
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "attrs": {
+              "panelType": "info"
+            },
+            "content": [
+              {
+                "type": "decisionList",
+                "attrs": {
+                  "localId": "l-cache"
+                },
+                "content": [
+                  {
+                    "type": "decisionItem",
+                    "attrs": {
+                      "localId": "cache",
+                      "state": "DECIDED"
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Cache exchange rates from the rates provider for 24 hours; invoices read only cached rates. "
+                      },
+                      {
+                        "type": "date",
+                        "attrs": {
+                          "timestamp": "1795564800000"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "security",
+      "spaceId": "s-eng",
+      "title": "Security decisions",
+      "versionCreatedAt": "2026-12-18T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Credentials"
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-rotate"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "rotate",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "API tokens must be rotated every 90 days and owners are notified 14 days before expiry. Applies to DL-4."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "issues": [
+    {
+      "key": "DL-1",
+      "summary": "[Sample] Multi-tenant reporting",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "DL-2",
+      "summary": "[Sample] Add tenant_id filter to the reports query",
+      "description": "Reports show rows for all customers. Filter the query by tenant.",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01",
+      "parent": "DL-1"
+    },
+    {
+      "key": "DL-3",
+      "summary": "[Sample] Cache currency exchange rates for invoices",
+      "description": "Invoice generation calls the rates provider for every invoice.",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "DL-4",
+      "summary": "[Sample] Rotate API tokens every 90 days",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    }
+  ],
+  "remoteLinks": {
+    "DL-2": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:arch}/Architecture+decisions"
+      }
+    ]
+  },
+  "viewers": {
+    "viewer-a": {
+      "readablePages": "*",
+      "viewableIssues": "*"
+    }
+  },
+  "queries": [
+    {
+      "id": "A-hero",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "DL-2",
+      "expect": {
+        "linked": [
+          "arch:rls"
+        ],
+        "related": [],
+        "suggested": [],
+        "reasons": {
+          "arch:rls": [
+            "ISSUE_LINKS_PAGE"
+          ]
+        },
+        "newerThanIssue": {
+          "arch:rls": false
+        }
+      }
+    },
+    {
+      "id": "B-suggested",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "DL-3",
+      "expect": {
+        "linked": [],
+        "related": [],
+        "suggested": [
+          "notes:cache"
+        ]
+      }
+    },
+    {
+      "id": "C-fresh",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "DL-4",
+      "expect": {
+        "linked": [
+          "security:rotate"
+        ],
+        "related": [],
+        "suggested": [],
+        "reasons": {
+          "security:rotate": [
+            "DECISION_NAMES_ISSUE"
+          ]
+        },
+        "newerThanIssue": {
+          "security:rotate": "maybe"
+        }
+      }
+    },
+    {
+      "id": "E-epic",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "DL-1",
+      "expect": {
+        "linked": [],
+        "related": [
+          "arch:rls"
+        ],
+        "suggested": [],
+        "reasons": {
+          "arch:rls": [
+            "PAGE_MENTIONS_ISSUE"
+          ]
+        }
+      }
+    },
+    {
+      "id": "find-caching",
+      "kind": "find",
+      "viewer": "viewer-a",
+      "topic": "What have we decided about caching?",
+      "expect": {
+        "found": [
+          "notes:cache"
+        ]
+      }
+    },
+    {
+      "id": "find-tenant",
+      "kind": "find",
+      "viewer": "viewer-a",
+      "topic": "tenant isolation in reports",
+      "expect": {
+        "found": [
+          "arch:rls"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,453 @@
+{
+ "type": "doc",
+ "version": 1,
+ "content": [
+  {
+   "type": "heading",
+   "attrs": {
+    "level": 1
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Architecture"
+    }
+   ]
+  },
+  {
+   "type": "heading",
+   "attrs": {
+    "level": 2
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Tenancy"
+    }
+   ]
+  },
+  {
+   "type": "heading",
+   "attrs": {
+    "level": 3
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Isolation"
+    }
+   ]
+  },
+  {
+   "type": "heading",
+   "attrs": {
+    "level": 4
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Row level security"
+    }
+   ]
+  },
+  {
+   "type": "decisionList",
+   "attrs": {
+    "localId": "l-doc"
+   },
+   "content": [
+    {
+     "type": "decisionItem",
+     "attrs": {
+      "localId": "d-doc",
+      "state": "DECIDED"
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Top level decision."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "heading",
+   "attrs": {
+    "level": 2
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Tables and panels"
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "attrs": {
+    "isNumberColumnEnabled": false,
+    "layout": "default"
+   },
+   "content": [
+    {
+     "type": "tableRow",
+     "content": [
+      {
+       "type": "tableHeader",
+       "attrs": {},
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Decision"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "tableCell",
+       "attrs": {},
+       "content": [
+        {
+         "type": "decisionList",
+         "attrs": {
+          "localId": "l-table"
+         },
+         "content": [
+          {
+           "type": "decisionItem",
+           "attrs": {
+            "localId": "d-table",
+            "state": "DECIDED"
+           },
+           "content": [
+            {
+             "type": "text",
+             "text": "Use Postgres row-level security."
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "panel",
+   "attrs": {
+    "panelType": "info"
+   },
+   "content": [
+    {
+     "type": "decisionList",
+     "attrs": {
+      "localId": "l-panel"
+     },
+     "content": [
+      {
+       "type": "decisionItem",
+       "attrs": {
+        "localId": "d-panel",
+        "state": "UNDECIDED"
+       },
+       "content": [
+        {
+         "type": "text",
+         "text": "Panel decision, still open."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "expand",
+   "attrs": {
+    "title": "More"
+   },
+   "content": [
+    {
+     "type": "decisionList",
+     "attrs": {
+      "localId": "l-expand"
+     },
+     "content": [
+      {
+       "type": "decisionItem",
+       "attrs": {
+        "localId": "d-expand",
+        "state": "DECIDED"
+       },
+       "content": [
+        {
+         "type": "text",
+         "text": "Inside an expand."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "nestedExpand",
+     "attrs": {
+      "title": "Nested"
+     },
+     "content": [
+      {
+       "type": "decisionList",
+       "attrs": {
+        "localId": "l-nested"
+       },
+       "content": [
+        {
+         "type": "decisionItem",
+         "attrs": {
+          "localId": "d-nested",
+          "state": "DECIDED"
+         },
+         "content": [
+          {
+           "type": "text",
+           "text": "Inside a nested expand."
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "layoutSection",
+   "content": [
+    {
+     "type": "layoutColumn",
+     "attrs": {
+      "width": 50
+     },
+     "content": [
+      {
+       "type": "decisionList",
+       "attrs": {
+        "localId": "l-col"
+       },
+       "content": [
+        {
+         "type": "decisionItem",
+         "attrs": {
+          "localId": "d-col",
+          "state": "DECIDED"
+         },
+         "content": [
+          {
+           "type": "text",
+           "text": "Inside a layout column."
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "layoutColumn",
+     "attrs": {
+      "width": 50
+     },
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "empty column"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "bodiedExtension",
+   "attrs": {
+    "extensionType": "com.atlassian.confluence.macro.core",
+    "extensionKey": "details",
+    "layout": "default"
+   },
+   "content": [
+    {
+     "type": "decisionList",
+     "attrs": {
+      "localId": "l-ext"
+     },
+     "content": [
+      {
+       "type": "decisionItem",
+       "attrs": {
+        "localId": "d-ext",
+        "state": "DECIDED"
+       },
+       "content": [
+        {
+         "type": "text",
+         "text": "Inside a bodied extension."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "bodiedSyncBlock",
+   "attrs": {
+    "resourceId": "r1",
+    "localId": "sb1"
+   },
+   "content": [
+    {
+     "type": "decisionList",
+     "attrs": {
+      "localId": "l-sync"
+     },
+     "content": [
+      {
+       "type": "decisionItem",
+       "attrs": {
+        "localId": "d-sync",
+        "state": "DECIDED"
+       },
+       "content": [
+        {
+         "type": "text",
+         "text": "Inside a bodied sync block."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "syncBlock",
+   "attrs": {
+    "resourceId": "r2",
+    "localId": "sb2"
+   }
+  },
+  {
+   "type": "bulletList",
+   "content": [
+    {
+     "type": "listItem",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "item"
+        }
+       ]
+      },
+      {
+       "type": "decisionList",
+       "attrs": {
+        "localId": "l-list"
+       },
+       "content": [
+        {
+         "type": "decisionItem",
+         "attrs": {
+          "localId": "d-list",
+          "state": "DECIDED"
+         },
+         "content": [
+          {
+           "type": "text",
+           "text": "Inside a list item."
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "blockquote",
+   "content": [
+    {
+     "type": "decisionList",
+     "attrs": {
+      "localId": "l-quote"
+     },
+     "content": [
+      {
+       "type": "decisionItem",
+       "attrs": {
+        "localId": "d-quote",
+        "state": "DECIDED"
+       },
+       "content": [
+        {
+         "type": "text",
+         "text": "Inside a blockquote."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "codeBlock",
+   "attrs": {
+    "language": "json"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "MC-99 not a ref"
+    }
+   ]
+  },
+  {
+   "type": "someFutureNode",
+   "content": [
+    {
+     "type": "decisionList",
+     "attrs": {
+      "localId": "l-future"
+     },
+     "content": [
+      {
+       "type": "decisionItem",
+       "attrs": {
+        "localId": "d-future",
+        "state": "DECIDED"
+       },
+       "content": [
+        {
+         "type": "text",
+         "text": "Inside an unknown wrapper."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

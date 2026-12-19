@@ -1,0 +1,198 @@
+{
+  "id": "n07-find-gating-and-filters",
+  "category": "normal",
+  "title": "find-decisions: viewer gating, space filter, limit, empty and hostile topics",
+  "description": "Two spaces, two viewers. Topic searches only return decisions on pages the viewer can read. Hostile topics (regex characters, 5,000 characters) do not break the search or leak.",
+  "spaces": [
+    {
+      "id": "s-eng",
+      "key": "ENG",
+      "name": "Engineering"
+    },
+    {
+      "id": "s-hr",
+      "key": "HR",
+      "name": "People Operations"
+    }
+  ],
+  "pages": [
+    {
+      "id": "eng",
+      "spaceId": "s-eng",
+      "title": "Engineering practices",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-e1"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "e1",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Code reviews need one approval from a code owner before merge."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "e2",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Dependency upgrades are batched into a monthly maintenance window."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "hr",
+      "spaceId": "s-hr",
+      "title": "Compensation decisions",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-h1"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "h1",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Salary bands are reviewed once a year and approvals need the head of people."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "issues": [],
+  "viewers": {
+    "viewer-a": {
+      "readablePages": "*",
+      "viewableIssues": "*"
+    },
+    "viewer-b": {
+      "readablePages": [
+        "eng"
+      ],
+      "viewableIssues": "*"
+    }
+  },
+  "queries": [
+    {
+      "id": "a-salary",
+      "kind": "find",
+      "viewer": "viewer-a",
+      "topic": "salary band review",
+      "expect": {
+        "found": [
+          "hr:h1"
+        ]
+      }
+    },
+    {
+      "id": "b-salary",
+      "kind": "find",
+      "viewer": "viewer-b",
+      "topic": "salary band review",
+      "expect": {
+        "mustNotContain": [
+          "hr"
+        ]
+      },
+      "mustNotLeak": {
+        "spaceNames": [
+          "People Operations",
+          "HR"
+        ],
+        "counts": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "a-space-filter",
+      "kind": "find",
+      "viewer": "viewer-a",
+      "topic": "review approval",
+      "expect": {
+        "found": [
+          "eng:e1"
+        ]
+      },
+      "spaceKey": "ENG",
+      "limit": 5
+    },
+    {
+      "id": "a-limit-one",
+      "kind": "find",
+      "viewer": "viewer-a",
+      "topic": "code reviews approval dependency upgrades",
+      "expect": {
+        "maxResults": 1
+      },
+      "limit": 1
+    },
+    {
+      "id": "stop-words-only",
+      "kind": "find",
+      "viewer": "viewer-a",
+      "topic": "the decision of the team",
+      "expect": {
+        "found": []
+      }
+    },
+    {
+      "id": "regex-chars",
+      "kind": "find",
+      "viewer": "viewer-a",
+      "topic": "((((.*[a-z]+? \\d{9999}",
+      "expect": {
+        "found": []
+      }
+    },
+    {
+      "id": "long-topic",
+      "kind": "find",
+      "viewer": "viewer-a",
+      "topic": "code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review code review ",
+      "expect": {
+        "mustNotContain": [
+          "hr"
+        ]
+      },
+      "limit": 3
+    }
+  ]
+}

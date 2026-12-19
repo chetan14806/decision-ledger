@@ -1,0 +1,247 @@
+{
+  "id": "e05-unicode",
+  "category": "edge",
+  "title": "Accents (NFD input), CJK and emoji next to keys, a non-breaking hyphen",
+  "description": "Text similarity must see through combining accents; keys next to CJK punctuation or emoji still count; a key written with a non-breaking hyphen (U+2011) is not a key.",
+  "spaces": [
+    {
+      "id": "s-eng",
+      "key": "ENG",
+      "name": "Engineering"
+    }
+  ],
+  "pages": [
+    {
+      "id": "u1",
+      "spaceId": "s-eng",
+      "title": "Storage decisions",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-r"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "r",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Cache user résumés in the object store for 7 days."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "u2",
+      "spaceId": "s-eng",
+      "title": "Localisation",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-j"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "j",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "日本語の説明文は UTF-8 で保存する（UNI-9）。"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "u3",
+      "spaceId": "s-eng",
+      "title": "Launch plan",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-e"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "e",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "🚀 Ship behind a flag, see UNI-4 🎉"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "u4",
+      "spaceId": "s-eng",
+      "title": "Typography",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-h"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "h",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "See UNI‑5 for details on hyphens."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "issues": [
+    {
+      "key": "UNI-1",
+      "summary": "Résumé upload caching",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "UNI-4",
+      "summary": "Launch flag",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "UNI-5",
+      "summary": "Typography fixes",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "UNI-9",
+      "summary": "Store Japanese descriptions",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    }
+  ],
+  "viewers": {
+    "viewer-a": {
+      "readablePages": "*",
+      "viewableIssues": "*"
+    }
+  },
+  "queries": [
+    {
+      "id": "accents",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "UNI-1",
+      "expect": {
+        "linked": [],
+        "related": [],
+        "suggested": [
+          "u1:r"
+        ]
+      }
+    },
+    {
+      "id": "emoji-key",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "UNI-4",
+      "expect": {
+        "linked": [
+          "u3:e"
+        ],
+        "related": []
+      }
+    },
+    {
+      "id": "cjk-key",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "UNI-9",
+      "expect": {
+        "linked": [
+          "u2:j"
+        ],
+        "related": []
+      }
+    },
+    {
+      "id": "nb-hyphen",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "UNI-5",
+      "expect": {
+        "linked": [],
+        "related": []
+      }
+    },
+    {
+      "id": "find-accents",
+      "kind": "find",
+      "viewer": "viewer-a",
+      "topic": "resume caching",
+      "expect": {
+        "found": [
+          "u1:r"
+        ]
+      }
+    }
+  ]
+}

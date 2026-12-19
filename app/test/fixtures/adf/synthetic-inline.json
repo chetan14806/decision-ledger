@@ -1,0 +1,221 @@
+{
+ "type": "doc",
+ "version": 1,
+ "content": [
+  {
+   "type": "decisionList",
+   "attrs": {
+    "localId": "l-inline"
+   },
+   "content": [
+    {
+     "type": "decisionItem",
+     "attrs": {
+      "localId": "d-mix",
+      "state": "DECIDED"
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Owner "
+      },
+      {
+       "type": "mention",
+       "attrs": {
+        "id": "acc-1",
+        "text": "@Priya"
+       }
+      },
+      {
+       "type": "text",
+       "text": " decided on "
+      },
+      {
+       "type": "date",
+       "attrs": {
+        "timestamp": "1737936000000"
+       }
+      },
+      {
+       "type": "text",
+       "text": " status "
+      },
+      {
+       "type": "status",
+       "attrs": {
+        "text": "APPROVED",
+        "color": "green"
+       }
+      },
+      {
+       "type": "hardBreak"
+      },
+      {
+       "type": "emoji",
+       "attrs": {
+        "shortName": ":tada:",
+        "text": "🎉"
+       }
+      },
+      {
+       "type": "text",
+       "text": " see "
+      },
+      {
+       "type": "inlineCard",
+       "attrs": {
+        "url": "https://example.atlassian.net/browse/MC-53"
+       }
+      },
+      {
+       "type": "text",
+       "text": " and "
+      },
+      {
+       "type": "inlineCard",
+       "attrs": {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/12345/Design"
+       }
+      },
+      {
+       "type": "text",
+       "text": " and "
+      },
+      {
+       "type": "inlineCard",
+       "attrs": {
+        "url": "https://docs.example.com/guides/very/long/path/that/keeps/going/and/going/forever/and/ever/index.html?x=1"
+       }
+      },
+      {
+       "type": "text",
+       "text": " and "
+      },
+      {
+       "type": "inlineCard",
+       "attrs": {
+        "data": {
+         "@type": "Document",
+         "name": "Data only"
+        }
+       }
+      },
+      {
+       "type": "text",
+       "text": " file "
+      },
+      {
+       "type": "mediaInline",
+       "attrs": {
+        "id": "m1",
+        "collection": "c",
+        "type": "file"
+       }
+      },
+      {
+       "type": "text",
+       "text": " macro "
+      },
+      {
+       "type": "inlineExtension",
+       "attrs": {
+        "extensionType": "com.atlassian.confluence.macro.core",
+        "extensionKey": "jira",
+        "parameters": {
+         "macroParams": {
+          "server": {
+           "value": "System Jira"
+          },
+          "key": {
+           "value": "MC-77"
+          }
+         }
+        },
+        "text": "MC-77 summary"
+       }
+      },
+      {
+       "type": "text",
+       "text": " code "
+      },
+      {
+       "type": "text",
+       "text": "MC-5",
+       "marks": [
+        {
+         "type": "code"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": " linked "
+      },
+      {
+       "type": "text",
+       "text": "docs",
+       "marks": [
+        {
+         "type": "link",
+         "attrs": {
+          "href": "https://example.atlassian.net/browse/MC-88"
+         }
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": " other site "
+      },
+      {
+       "type": "text",
+       "text": "theirs",
+       "marks": [
+        {
+         "type": "link",
+         "attrs": {
+          "href": "https://other.atlassian.net/browse/ZZ-9"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "decisionItem",
+     "attrs": {
+      "localId": "d-empty",
+      "state": "DECIDED"
+     },
+     "content": []
+    },
+    {
+     "type": "decisionItem",
+     "attrs": {
+      "localId": "d-blank",
+      "state": "DECIDED"
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "   "
+      }
+     ]
+    },
+    {
+     "type": "decisionItem",
+     "attrs": {
+      "localId": "d-odd",
+      "state": "WEIRD_STATE"
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Odd state is kept."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

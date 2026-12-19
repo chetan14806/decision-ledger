@@ -1,0 +1,266 @@
+{
+  "id": "a02-lookalike-keys",
+  "category": "adversarial",
+  "title": "Strings that look like issue keys but are not (or name a different issue)",
+  "description": "For MC-14: xMC-14, MC-14x, mc-14, MC-014, path/MC-14, ABC-MC-14, Cyrillic look-alike letters, UTF-8, ISO-9001, COVID-19, CVE-2024-1234 must not link; MC-140 links MC-140 only; (MC-14). links MC-14.",
+  "spaces": [
+    {
+      "id": "s-eng",
+      "key": "ENG",
+      "name": "Engineering"
+    }
+  ],
+  "pages": [
+    {
+      "id": "lookalikes",
+      "spaceId": "s-eng",
+      "title": "Look-alikes",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-l1"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "l1",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "xMC-14 is not a key."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "l2",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "MC-14x is not a key either."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "l3",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "MC-140 is a different ticket."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "l4",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "lowercase mc-14 is prose."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "l5",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Leading zero MC-014 is not valid."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "l6",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Path style docs/MC-14 is a file."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "l7",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Composite ABC-MC-14 is a part number."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "l8",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Standards UTF-8 ISO-9001 COVID-19 CVE-2024-1234 Q3-2026 apply."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "l9",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "МС-14 uses Cyrillic letters."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "l10",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Seven digits MC-12345678 is too long."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "control",
+      "spaceId": "s-eng",
+      "title": "Control",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-ok"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "ok",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "This one is real: (MC-14)."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "issues": [
+    {
+      "key": "MC-14",
+      "summary": "The real one",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "MC-140",
+      "summary": "The longer one",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "MC-15",
+      "summary": "Another one",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    }
+  ],
+  "viewers": {
+    "viewer-a": {
+      "readablePages": "*",
+      "viewableIssues": "*"
+    }
+  },
+  "queries": [
+    {
+      "id": "mc14",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "MC-14",
+      "expect": {
+        "linked": [
+          "control:ok"
+        ],
+        "related": []
+      }
+    },
+    {
+      "id": "mc140",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "MC-140",
+      "expect": {
+        "linked": [
+          "lookalikes:l3"
+        ],
+        "related": []
+      }
+    },
+    {
+      "id": "mc15",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "MC-15",
+      "expect": {
+        "linked": [],
+        "related": []
+      }
+    }
+  ]
+}

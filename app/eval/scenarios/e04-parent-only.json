@@ -1,0 +1,233 @@
+{
+  "id": "e04-parent-only",
+  "category": "edge",
+  "title": "Evidence on the parent only: Related for children, Linked on the parent, nothing for grandchildren",
+  "description": "PAR-1 (epic) has a remote link, a decision naming it and a page mentioning it. Children see all three as Related. A sub-task whose parent has no evidence sees nothing: only one parent level counts.",
+  "spaces": [
+    {
+      "id": "s-eng",
+      "key": "ENG",
+      "name": "Engineering"
+    }
+  ],
+  "pages": [
+    {
+      "id": "pg1",
+      "spaceId": "s-eng",
+      "title": "Linked from the epic",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-g1"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "g1",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Use a single database per service."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pg2",
+      "spaceId": "s-eng",
+      "title": "Names the epic",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-g2"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "g2",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "PAR-1 will ship behind a feature flag."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pg3",
+      "spaceId": "s-eng",
+      "title": "Mentions the epic",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "This page discusses PAR-1."
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-g3"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "g3",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Release notes are generated from merged pull requests."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "issues": [
+    {
+      "key": "PAR-1",
+      "summary": "Epic: platform migration",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "PAR-2",
+      "summary": "Move billing data",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01",
+      "parent": "PAR-1"
+    },
+    {
+      "key": "PAR-3",
+      "summary": "Move user data",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01",
+      "parent": "PAR-1"
+    },
+    {
+      "key": "PAR-4",
+      "summary": "Verify billing counts",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01",
+      "parent": "PAR-2"
+    }
+  ],
+  "remoteLinks": {
+    "PAR-1": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:pg1}/Linked+from+the+epic"
+      }
+    ]
+  },
+  "viewers": {
+    "viewer-a": {
+      "readablePages": "*",
+      "viewableIssues": "*"
+    }
+  },
+  "queries": [
+    {
+      "id": "epic",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "PAR-1",
+      "expect": {
+        "linked": [
+          "pg1:g1",
+          "pg2:g2"
+        ],
+        "related": [
+          "pg3:g3"
+        ]
+      }
+    },
+    {
+      "id": "child-2",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "PAR-2",
+      "expect": {
+        "linked": [],
+        "related": [
+          "pg1:g1",
+          "pg2:g2",
+          "pg3:g3"
+        ],
+        "reasons": {
+          "pg1:g1": [
+            "VIA_PARENT"
+          ]
+        }
+      }
+    },
+    {
+      "id": "child-3",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "PAR-3",
+      "expect": {
+        "linked": [],
+        "related": [
+          "pg1:g1",
+          "pg2:g2",
+          "pg3:g3"
+        ]
+      }
+    },
+    {
+      "id": "grandchild",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "PAR-4",
+      "expect": {
+        "linked": [],
+        "related": []
+      }
+    }
+  ]
+}

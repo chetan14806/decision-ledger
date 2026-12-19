@@ -1,0 +1,77 @@
+# THROWAWAY SPIKE (S1/S2/S4/S5 probes). Same app id as app/, development environment only.
+# No custom entities on purpose: deployed entities can never be deleted.
+modules:
+  trigger:
+    - key: s1-page-events
+      function: on-page
+      events:
+        - avi:confluence:created:page
+        - avi:confluence:updated:page
+  confluence:globalPage:
+    - key: s1-conf-page
+      resource: ui
+      resolver:
+        function: probe
+      render: native
+      title: S1 Spike (Confluence)
+      route: s1-spike
+  jira:issueContext:
+    - key: s1-issue-context
+      resource: ui
+      resolver:
+        function: probe
+      render: native
+      title: S1 Spike
+      label: S1 Spike
+  rovo:agent:
+    - key: s1-agent
+      name: S1 Spike Agent
+      description: Throwaway test agent for the Decision Ledger spike.
+      prompt: >
+        You are a test agent. Whatever the user asks, call the s1-probe action exactly once
+        and report its JSON result verbatim, without summarising.
+      conversationStarters:
+        - Run the probe
+      actions:
+        - s1-probe
+  action:
+    - key: s1-probe
+      name: S1 probe
+      function: action-probe
+      actionVerb: GET
+      description: Runs a connectivity probe across Jira and Confluence and returns the results as JSON.
+      inputs:
+        note:
+          title: Note
+          type: string
+          required: false
+          description: Optional note. Ignored.
+  function:
+    - key: on-page
+      handler: index.onPage
+    - key: probe
+      handler: index.resolverHandler
+    - key: action-probe
+      handler: index.actionProbe
+resources:
+  - key: ui
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    - storage:app
+    - read:confluence-content.summary
+    - read:page:confluence
+    - read:space:confluence
+    - read:confluence-content.permission
+    - read:jira-work
+app:
+  id: ari:cloud:ecosystem::app/4fe16999-092a-4b02-957a-540c35ec6ede
+  runtime:
+    name: nodejs26.x
+    memoryMB: 256
+    architecture: arm64
+  compatibility:
+    confluence:
+      required: true
+    jira:
+      required: false

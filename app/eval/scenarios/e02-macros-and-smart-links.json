@@ -1,0 +1,461 @@
+{
+  "id": "e02-macros-and-smart-links",
+  "category": "edge",
+  "title": "Issue keys from Jira macros, smart links, link marks and plain text",
+  "description": "Each decision names one key through a different ADF shape (the Jira macro shape is UNVERIFIED in the design, S4). A block macro outside decisions makes its page Related. Each decision has its own page so keys on one decision cannot create Related entries for others.",
+  "spaces": [
+    {
+      "id": "s-eng",
+      "key": "ENG",
+      "name": "Engineering"
+    }
+  ],
+  "pages": [
+    {
+      "id": "m1",
+      "spaceId": "s-eng",
+      "title": "Macro page",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-d"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "d",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Adopt the new branching model "
+                  },
+                  {
+                    "type": "inlineExtension",
+                    "attrs": {
+                      "extensionType": "com.atlassian.confluence.macro.core",
+                      "extensionKey": "jira",
+                      "parameters": {
+                        "macroParams": {
+                          "key": {
+                            "value": "MAC-1"
+                          }
+                        }
+                      },
+                      "text": "MAC-1"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": "."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "m2",
+      "spaceId": "s-eng",
+      "title": "Smart link page",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-d"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "d",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Adopt trunk-based development, see "
+                  },
+                  {
+                    "type": "inlineCard",
+                    "attrs": {
+                      "url": "https://example.atlassian.net/browse/MAC-2"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": "."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "m3",
+      "spaceId": "s-eng",
+      "title": "Board link page",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-d"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "d",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Board agreed: "
+                  },
+                  {
+                    "type": "inlineCard",
+                    "attrs": {
+                      "url": "https://example.atlassian.net/jira/software/projects/MAC/boards/1?selectedIssue=MAC-3"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": "."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "m4",
+      "spaceId": "s-eng",
+      "title": "Link mark page",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-d"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "d",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Squash merges only: "
+                  },
+                  {
+                    "type": "text",
+                    "text": "the ticket",
+                    "marks": [
+                      {
+                        "type": "link",
+                        "attrs": {
+                          "href": "https://example.atlassian.net/browse/MAC-4"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "m5",
+      "spaceId": "s-eng",
+      "title": "Two keys page",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-d"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "d",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Split the work between MAC-5, and (MAC-6)."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "m7",
+      "spaceId": "s-eng",
+      "title": "Block macro page",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Status of the epic: "
+              },
+              {
+                "type": "inlineExtension",
+                "attrs": {
+                  "extensionType": "com.atlassian.confluence.macro.core",
+                  "extensionKey": "jira",
+                  "parameters": {
+                    "macroParams": {
+                      "key": {
+                        "value": "MAC-7"
+                      }
+                    }
+                  },
+                  "text": "MAC-7"
+                }
+              }
+            ]
+          },
+          {
+            "type": "extension",
+            "attrs": {
+              "extensionType": "com.atlassian.confluence.macro.core",
+              "extensionKey": "jira",
+              "parameters": {
+                "macroParams": {
+                  "key": {
+                    "value": "MAC-7"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-d"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "d",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Use feature toggles for unfinished work."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "issues": [
+    {
+      "key": "MAC-1",
+      "summary": "Work item MAC-1",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "MAC-2",
+      "summary": "Work item MAC-2",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "MAC-3",
+      "summary": "Work item MAC-3",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "MAC-4",
+      "summary": "Work item MAC-4",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "MAC-5",
+      "summary": "Work item MAC-5",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "MAC-6",
+      "summary": "Work item MAC-6",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "MAC-7",
+      "summary": "Work item MAC-7",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    }
+  ],
+  "viewers": {
+    "viewer-a": {
+      "readablePages": "*",
+      "viewableIssues": "*"
+    }
+  },
+  "queries": [
+    {
+      "id": "macro",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "MAC-1",
+      "expect": {
+        "linked": [
+          "m1:d"
+        ],
+        "related": []
+      }
+    },
+    {
+      "id": "smartlink",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "MAC-2",
+      "expect": {
+        "linked": [
+          "m2:d"
+        ],
+        "related": []
+      }
+    },
+    {
+      "id": "selectedIssue",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "MAC-3",
+      "expect": {
+        "linked": [
+          "m3:d"
+        ],
+        "related": []
+      }
+    },
+    {
+      "id": "linkmark",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "MAC-4",
+      "expect": {
+        "linked": [
+          "m4:d"
+        ],
+        "related": []
+      }
+    },
+    {
+      "id": "two-keys-5",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "MAC-5",
+      "expect": {
+        "linked": [
+          "m5:d"
+        ],
+        "related": []
+      }
+    },
+    {
+      "id": "two-keys-6",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "MAC-6",
+      "expect": {
+        "linked": [
+          "m5:d"
+        ],
+        "related": []
+      }
+    },
+    {
+      "id": "page-macro",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "MAC-7",
+      "expect": {
+        "linked": [],
+        "related": [
+          "m7:d"
+        ],
+        "reasons": {
+          "m7:d": [
+            "PAGE_MENTIONS_ISSUE"
+          ]
+        }
+      }
+    }
+  ]
+}

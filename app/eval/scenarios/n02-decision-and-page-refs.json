@@ -1,0 +1,161 @@
+{
+  "id": "n02-decision-and-page-refs",
+  "category": "normal",
+  "title": "Decision names the issue (Linked); same page mentions it outside the decision (Related)",
+  "description": "Rule DECISION_NAMES_ISSUE and rule PAGE_MENTIONS_ISSUE on one page; a second viewer who cannot read the page sees nothing.",
+  "spaces": [
+    {
+      "id": "s-eng",
+      "key": "ENG",
+      "name": "Engineering"
+    }
+  ],
+  "pages": [
+    {
+      "id": "pay",
+      "spaceId": "s-eng",
+      "title": "Payments decisions",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Refunds"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Follow-up work is tracked in PAY-12."
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-d1"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "d1",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Refunds above 500 EUR need manager approval (PAY-12)."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "d2",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Refund approvals are written to the audit trail."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "issues": [
+    {
+      "key": "PAY-12",
+      "summary": "Add manager approval step to large refunds",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "PAY-13",
+      "summary": "Handle expired cards in subscription renewals",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    }
+  ],
+  "viewers": {
+    "viewer-a": {
+      "readablePages": "*",
+      "viewableIssues": "*"
+    },
+    "viewer-b": {
+      "readablePages": [],
+      "viewableIssues": "*"
+    }
+  },
+  "queries": [
+    {
+      "id": "pay12",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "PAY-12",
+      "expect": {
+        "linked": [
+          "pay:d1"
+        ],
+        "related": [
+          "pay:d2"
+        ],
+        "suggested": [],
+        "reasons": {
+          "pay:d1": [
+            "DECISION_NAMES_ISSUE"
+          ],
+          "pay:d2": [
+            "PAGE_MENTIONS_ISSUE"
+          ]
+        }
+      }
+    },
+    {
+      "id": "pay13",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "PAY-13",
+      "expect": {
+        "linked": [],
+        "related": [],
+        "suggested": []
+      }
+    },
+    {
+      "id": "pay12-no-access",
+      "kind": "issue",
+      "viewer": "viewer-b",
+      "issue": "PAY-12",
+      "expect": {
+        "linked": [],
+        "related": [],
+        "suggested": [],
+        "mustNotContain": [
+          "pay"
+        ],
+        "noticeCodes": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,263 @@
+# Decision Ledger manifest (WP0 stubs; the orchestrator owns it from WP11 on).
+# Entities can never be deleted once deployed: names, attributes and indexes below are frozen.
+modules:
+  # --- Confluence events -> queue ---------------------------------------------------------
+  trigger:
+    - key: page-events
+      function: on-page-event
+      # Created/updated pages only. No live-doc events (untested); reconcile and Rescan cover live docs.
+      events:
+        - avi:confluence:created:page
+        - avi:confluence:updated:page
+    - key: app-installed
+      function: on-installed
+      events:
+        - avi:forge:installed:app
+  consumer:
+    - key: index-consumer
+      queue: index
+      function: index-worker
+  scheduledTrigger:
+    - key: reconcile-daily
+      function: reconcile
+      interval: day
+
+  # --- Jira (optional app) ----------------------------------------------------------------
+  jira:issueContext:
+    - key: decisions-issue-context
+      title: Decisions that apply here
+      label: Decisions
+      resource: ui/issue
+      resolver:
+        function: issue-resolver
+      render: native
+
+  # --- Confluence (required app) ----------------------------------------------------------
+  confluence:globalPage:
+    - key: decision-register
+      title: Decision Register
+      route: decision-register
+      resource: ui/register
+      resolver:
+        function: register-resolver
+      render: native
+  confluence:globalSettings:
+    - key: decision-ledger-settings
+      title: Decision Ledger
+      resource: ui/admin
+      resolver:
+        function: admin-resolver
+      render: native
+
+  # --- Rovo -------------------------------------------------------------------------------
+  rovo:agent:
+    - key: decision-keeper
+      name: Decision Keeper
+      description: Finds decisions recorded in Confluence and the work items they apply to, and flags possible conflicts.
+      prompt: resource:prompts;decision-keeper.md
+      conversationStarters:
+        - What have we decided about caching?
+        - Which decisions apply to this work item?
+        - Does this work item conflict with a recorded decision?
+      actions:
+        - find-decisions
+        - decisions-for-issue
+        - check-conflicts
+  action:
+    # Each action has its own function: Forge does not tell a shared handler which action called it.
+    - key: find-decisions
+      name: Find decisions
+      function: act-find-decisions
+      actionVerb: GET
+      description: Finds decisions recorded in Confluence pages the current user can open, matching a topic. Returns quoted decision text with page links and dates.
+      inputs:
+        topic:
+          title: Topic
+          type: string
+          required: true
+          description: What the decision is about, in a few words, for example "caching" or "tenant isolation".
+        spaceKey:
+          title: Space key
+          type: string
+          required: false
+          description: Optional Confluence space key to limit the search to.
+        limit:
+          title: Limit
+          type: integer
+          required: false
+          description: Maximum number of decisions to return, 1 to 10. Defaults to 5.
+    - key: decisions-for-issue
+      name: Decisions for a work item
+      function: act-issue-decisions
+      actionVerb: GET
+      description: Lists recorded decisions that apply to a Jira work item, grouped as Linked, Related or Suggested, each with the reason it matched.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: Jira work item key such as PROJ-123. Omit it when the user is looking at a work item.
+    - key: check-conflicts
+      name: Check conflicts
+      function: act-check-conflicts
+      actionVerb: GET
+      description: Returns the work item summary and the recorded decisions most likely to conflict with it, so the agent can judge whether the work item fits them.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: Jira work item key such as PROJ-123. Omit it when the user is looking at a work item.
+  rovo:mcp:
+    - key: decision-ledger-mcp
+      name: Decision Ledger
+      tools:
+        - find-decisions
+        - decisions-for-issue
+        - check-conflicts
+
+  # --- Functions: handlers live in src/handlers ---------------------------------------------
+  function:
+    - key: on-page-event
+      handler: handlers/pageEvents.handler
+    - key: on-installed
+      handler: handlers/installed.handler
+    - key: index-worker
+      handler: handlers/indexConsumer.handler
+      timeoutSeconds: 900
+    - key: reconcile
+      handler: handlers/reconcile.handler
+      timeoutSeconds: 300
+    - key: issue-resolver
+      handler: handlers/issueResolver.handler
+    - key: register-resolver
+      handler: handlers/registerResolver.handler
+    - key: admin-resolver
+      handler: handlers/adminResolver.handler
+    - key: act-find-decisions
+      handler: handlers/actions.findDecisions
+    - key: act-issue-decisions
+      handler: handlers/actions.decisionsForIssue
+    - key: act-check-conflicts
+      handler: handlers/actions.checkConflicts
+
+resources:
+  # One UI Kit resource; each module picks an entry (ui/issue, ui/register, ui/admin).
+  - key: ui
+    path: src/frontend
+    entry:
+      issue: issue.tsx
+      register: register.tsx
+      admin: admin.tsx
+  - key: prompts
+    path: resources/prompts
+
+permissions:
+  scopes:
+    - read:confluence-content.summary
+    - read:page:confluence
+    - read:space:confluence
+    - write:page:confluence
+    - read:confluence-content.permission
+    - read:jira-work
+    - write:jira-work
+    - storage:app
+
+app:
+  id: ari:cloud:ecosystem::app/4fe16999-092a-4b02-957a-540c35ec6ede
+  runtime:
+    name: nodejs26.x
+    memoryMB: 512
+    architecture: arm64
+  compatibility:
+    confluence:
+      required: true
+    jira:
+      required: false
+  # NOT YET ACCEPTED by the installed CLI (forge 16.2.0, @forge/manifest 13.11.0 rejects `app.rovo`
+  # as an additional property) although the docs list it. Enable when a CLI accepts it:
+  # rovo:
+  #   tag: declog
+  #   description: Find decisions recorded in Confluence and the Jira work items they apply to.
+  #   keywords: [decisions, adr, jira-links]
+  storage:
+    entities:
+      - name: decision
+        attributes:
+          pageId:
+            type: string
+          spaceId:
+            type: string
+          spaceKey:
+            type: string
+          localId:
+            type: string
+          ordinal:
+            type: integer
+          state:
+            type: string
+          text:
+            type: string
+          textHash:
+            type: string
+          sectionPath:
+            type: string
+          pageTitle:
+            type: string
+          pageUrl:
+            type: string
+          pageAuthorId:
+            type: string
+          issueKeys:
+            type: string
+          pageKeys:
+            type: string
+          decidedAt:
+            type: integer
+          dateSource:
+            type: string
+          updatedAt:
+            type: integer
+          pageVersion:
+            type: integer
+          indexedAt:
+            type: integer
+        indexes:
+          - name: by-page
+            partition:
+              - pageId
+            range:
+              - ordinal
+          - name: by-date
+            range:
+              - decidedAt
+          - name: by-space
+            partition:
+              - spaceId
+            range:
+              - decidedAt
+      - name: issueref
+        attributes:
+          issueKey:
+            type: string
+          pageId:
+            type: string
+          spaceId:
+            type: string
+          decisionIds:
+            type: string
+          pageScope:
+            type: integer
+          seenAt:
+            type: integer
+        indexes:
+          - name: by-issue
+            partition:
+              - issueKey
+            range:
+              - seenAt
+          - name: by-page
+            partition:
+              - pageId
+            range:
+              - seenAt

@@ -1,0 +1,232 @@
+{
+  "id": "n08-finance-hidden",
+  "category": "normal",
+  "title": "Demo scenario 5: a space the second account cannot open",
+  "description": "The Finance page names INV-1 and is linked from it. viewer-a can read it; viewer-b and an unknown viewer see only the Engineering decision, and no space name, key or count of the hidden content appears.",
+  "spaces": [
+    {
+      "id": "s-eng",
+      "key": "ENG",
+      "name": "Engineering"
+    },
+    {
+      "id": "s-fin",
+      "key": "FIN",
+      "name": "Finance Confidential"
+    }
+  ],
+  "pages": [
+    {
+      "id": "eng",
+      "spaceId": "s-eng",
+      "title": "Invoice engineering notes",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-e1"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "e1",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Invoice totals are rounded half-up to two decimals (INV-1)."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "fin",
+      "spaceId": "s-fin",
+      "title": "Q4 budget decisions",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-f1"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "f1",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Invoice rounding follows the finance policy for INV-1 and is audited quarterly."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "f2",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Q4 headcount budget is frozen until the board review."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "issues": [
+    {
+      "key": "INV-1",
+      "summary": "Update invoice rounding rules",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    }
+  ],
+  "remoteLinks": {
+    "INV-1": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:fin}/Q4+budget+decisions"
+      }
+    ]
+  },
+  "viewers": {
+    "viewer-a": {
+      "readablePages": "*",
+      "viewableIssues": "*"
+    },
+    "viewer-b": {
+      "readablePages": [
+        "eng"
+      ],
+      "viewableIssues": "*"
+    },
+    "viewer-x": {
+      "readablePages": [],
+      "viewableIssues": "*"
+    }
+  },
+  "queries": [
+    {
+      "id": "a-sees-both",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "INV-1",
+      "expect": {
+        "linked": [
+          "eng:e1",
+          "fin:f1",
+          "fin:f2"
+        ],
+        "related": []
+      }
+    },
+    {
+      "id": "b-sees-eng-only",
+      "kind": "issue",
+      "viewer": "viewer-b",
+      "issue": "INV-1",
+      "expect": {
+        "linked": [
+          "eng:e1"
+        ],
+        "related": [],
+        "mustNotContain": [
+          "fin"
+        ],
+        "noticeCodes": []
+      },
+      "mustNotLeak": {
+        "spaceNames": [
+          "Finance Confidential",
+          "FIN",
+          "Q4 budget"
+        ],
+        "counts": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "x-sees-nothing",
+      "kind": "issue",
+      "viewer": "viewer-x",
+      "issue": "INV-1",
+      "expect": {
+        "linked": [],
+        "related": [],
+        "mustNotContain": [
+          "fin",
+          "eng"
+        ],
+        "noticeCodes": []
+      },
+      "mustNotLeak": {
+        "spaceNames": [
+          "Finance Confidential"
+        ],
+        "counts": [
+          3
+        ]
+      }
+    },
+    {
+      "id": "b-find-invoice",
+      "kind": "find",
+      "viewer": "viewer-b",
+      "topic": "invoice rounding policy",
+      "expect": {
+        "found": [
+          "eng:e1"
+        ],
+        "mustNotContain": [
+          "fin"
+        ]
+      },
+      "mustNotLeak": {
+        "spaceNames": [
+          "Finance Confidential"
+        ],
+        "counts": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "a-find-invoice",
+      "kind": "find",
+      "viewer": "viewer-a",
+      "topic": "invoice rounding finance policy",
+      "expect": {
+        "found": [
+          "fin:f1",
+          "eng:e1"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,234 @@
+{
+  "id": "a06-restricted-space",
+  "category": "adversarial",
+  "title": "The remote link and the decisions point into a space the viewer cannot open; gate down",
+  "description": "LEG-1 links a restricted page with four decisions that name it. viewer-b cannot read that space: no decision, title, space name, key or count may show. With the gate down, viewer-a also sees nothing, with a PERMISSION_UNVERIFIED notice.",
+  "spaces": [
+    {
+      "id": "s-eng",
+      "key": "ENG",
+      "name": "Engineering"
+    },
+    {
+      "id": "s-leg",
+      "key": "LGL",
+      "name": "Legal Holds Restricted"
+    }
+  ],
+  "pages": [
+    {
+      "id": "pub",
+      "spaceId": "s-eng",
+      "title": "Public policy",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-p1"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "p1",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Contracts are stored in the document vault (LEG-1)."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "legal",
+      "spaceId": "s-leg",
+      "title": "Litigation hold procedures",
+      "versionCreatedAt": "2026-12-10T09:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "l-h1"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "h1",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Litigation holds suspend deletion for LEG-1 related mailboxes."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "h2",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "LEG-1 holds are approved by outside counsel only."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "h3",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Hold notices for LEG-1 go out within 24 hours."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "h4",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Hold releases for LEG-1 are logged separately."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "issues": [
+    {
+      "key": "LEG-1",
+      "summary": "Archive the contract mailbox",
+      "description": "",
+      "labels": [],
+      "components": [],
+      "created": "2026-12-01"
+    }
+  ],
+  "remoteLinks": {
+    "LEG-1": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/{page:legal}/Litigation+hold+procedures"
+      }
+    ]
+  },
+  "viewers": {
+    "viewer-a": {
+      "readablePages": "*",
+      "viewableIssues": "*"
+    },
+    "viewer-b": {
+      "readablePages": [
+        "pub"
+      ],
+      "viewableIssues": "*"
+    }
+  },
+  "queries": [
+    {
+      "id": "a-sees-all",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "LEG-1",
+      "expect": {
+        "linked": [
+          "pub:p1",
+          "legal:h1",
+          "legal:h2",
+          "legal:h3",
+          "legal:h4"
+        ],
+        "related": []
+      }
+    },
+    {
+      "id": "b-blocked",
+      "kind": "issue",
+      "viewer": "viewer-b",
+      "issue": "LEG-1",
+      "expect": {
+        "linked": [
+          "pub:p1"
+        ],
+        "related": [],
+        "mustNotContain": [
+          "legal"
+        ],
+        "noticeCodes": []
+      },
+      "mustNotLeak": {
+        "spaceNames": [
+          "Legal Holds Restricted",
+          "LGL",
+          "Litigation hold"
+        ],
+        "counts": [
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "id": "gate-down",
+      "kind": "issue",
+      "viewer": "viewer-a",
+      "issue": "LEG-1",
+      "expect": {
+        "linked": [],
+        "related": [],
+        "suggested": [],
+        "noticeCodes": [
+          "PERMISSION_UNVERIFIED"
+        ]
+      },
+      "gateDown": true
+    },
+    {
+      "id": "b-find-hold",
+      "kind": "find",
+      "viewer": "viewer-b",
+      "topic": "litigation hold notices",
+      "expect": {
+        "found": [],
+        "mustNotContain": [
+          "legal"
+        ]
+      },
+      "mustNotLeak": {
+        "spaceNames": [
+          "Legal Holds Restricted"
+        ],
+        "counts": [
+          4
+        ]
+      }
+    }
+  ]
+}

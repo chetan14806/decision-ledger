@@ -17,8 +17,13 @@ Every Jira work item shows the Confluence decisions that already apply to it, qu
 ## App ID
 `ari:cloud:ecosystem::app/4fe16999-092a-4b02-957a-540c35ec6ede`
 
+## Code repository
+https://github.com/chetan14806/decision-ledger
+
 ## Installation link
-TODO (owner): Developer Console → Decision Ledger → Distribution → start sharing → copy the production installation link. Do this after the production deploy.
+https://developer.atlassian.com/console/install/4fe16999-092a-4b02-957a-540c35ec6ede?signature=AYABeCl6O80XWO7Q1V3ZllCESRcAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBu1XMj9zFmNsGbmWfRZ1p6gAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDOfJcZi%2Bz2e6%2BHMNagIBEIA7VagZHtr6shSoe7BdRiBj3k89%2B3G0SbvOhUOBKBAoL7WBA4jhpPXNaVVXWcbeaPdBnrgfJ1NCWZEHMK8AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGMipoGQy4Yj9eUmhBou8%2FyAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMW3nCaRiB602lB%2FXtAgEQgDujvJIg%2Bs%2FcGzpPM3yBfIgSQ9VV8axJo9bljEMNP2k01AVsdwvs6wzSD%2BqEp6SKWQ8D5%2FEMngAvuxFFWAAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAaoDYjUUApsc2GHuoKnmMdIAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxoGyj2k3h49UTnOJ4CARCAO0gnd7eZ6xQBdtOg6nujJnqfRPRYTdnB12hScwySJiM%2BPnDxLRqC3kp6vgHLvakwIZ9TfmlnD0CeDOGOAgAAAAAMAAAQAAAAAAAAAAAAAAAAANIAHlq6DSYuiCPEyE3Ca4b%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADKizcVX64fVIozD8qPsl3wE9VpMDlI0azKkT3OIygMHMH%2FBYAIdDKGlK%2ByR7Jv5kDxwqVbHNiDTRx%2BD7dok76F33O8%3D&product=confluence&product=jira
+
+(Sharing with anyone, production, Confluence + Jira. Generated 20 Dec 2026. Do not click "Generate new link": that would invalidate this one.)
 
 ## Demo video
 TODO (owner): YouTube link, public, under 5 minutes (target 4:00 to 4:30).
@@ -94,7 +99,7 @@ See the "Testing instructions for judges" section of README.md (paste it here). 
 Yes. The app was built with Claude Code (Anthropic) as the coding agent: design, review, implementation, tests and evaluation, directed and checked by the entrant. The app itself makes no AI calls of its own; its AI features are a Rovo agent and an MCP server on Atlassian's platform.
 
 ## Owner checklist before submitting
-- [ ] Production deploy done and installation link copied (TODO above)
+- [x] Production deploy done and installation link copied
 - [ ] Link tested on a clean site
 - [ ] Video uploaded to YouTube as public
 - [ ] Project start date: 16 Dec 2026

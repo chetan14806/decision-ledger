@@ -187,7 +187,8 @@ app:
     jira:
       required: false
   # NOT YET ACCEPTED by the installed CLI (forge 16.2.0, @forge/manifest 13.11.0 rejects `app.rovo`
-  # as an additional property) although the docs list it. Enable when a CLI accepts it:
+  # as an additional property) although the docs list it. Re-checked 20 Dec: 16.2.0 / 13.11.0 is still the
+  # latest on npm and its AppSchema has no `rovo` (additionalProperties: false). Enable when a CLI accepts it:
   # rovo:
   #   tag: declog
   #   description: Find decisions recorded in Confluence and the Jira work items they apply to.

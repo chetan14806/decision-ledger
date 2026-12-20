@@ -70,7 +70,7 @@ describe('issue resolver', () => {
   it('rejects a missing or malformed key in the context', async () => {
     const { svc, calls } = spyService();
     const h = createIssueResolver(() => svc);
-    for (const extension of [undefined, {}, { issue: {} }, { issue: { key: 'bad key' } }, { issue: { key: 53 } }, { issue: { key: 'mc-53' } }]) {
+    for (const extension of [undefined, {}, { issue: {} }, { issue: { key: 'bad key' } }, { issue: { key: 53 } }, { issue: { key: 'mc 53' } }]) {
       const r = (await call(h, {}, { extension })) as { error: { code: string } };
       expect(r.error.code).toBe('BAD_INPUT');
     }

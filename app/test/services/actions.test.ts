@@ -52,7 +52,7 @@ describe('input validation', () => {
       await a.findDecisions({}, ctx),
       await a.findDecisions('caching', ctx),
       await a.decisionsForIssue({ issueKey: 'nope' }, ctx),
-      await a.checkConflicts({ issueKey: 'mc-5' }, ctx),
+      await a.checkConflicts({ issueKey: 'mc 5' }, ctx),
     ]) {
       expect(r.status).toBe('error');
       expect(r.decisions).toEqual([]);

@@ -65,4 +65,29 @@ describe('findDecisions', () => {
     h.scorer.findForTopic = () => { throw new Error('boom'); };
     expect((await h.service.findDecisions(h.ctx(A), { topic: 'x y', limit: 5 })).decisions).toEqual([]);
   });
+
+  it('with a space filter, scores only that space, so other spaces cannot use up the top hits (judge round 2)', async () => {
+    const h = makeHarness();
+    h.confluence.addSpace({ id: '100', key: 'ENG', name: 'Engineering' });
+    h.confluence.addSpace({ id: '200', key: 'OPS', name: 'Operations' });
+    const eng: string[] = [];
+    for (let i = 0; i < 35; i++) {
+      const pageId = String(1000 + i);
+      await h.seedPage(pageId, [{ localId: 'x', text: `Cache rule ${i}` }], { spaceId: '100' });
+      eng.push(pageId);
+    }
+    await h.seedPage('12', [{ localId: 'c', text: 'Cache invoices' }], { spaceId: '200' });
+    h.corpus.entries = [
+      ...eng.map((p) => ({ id: `${p}:x`, pageId: p, spaceId: '100', decidedAt: 1, text: [], context: [] })),
+      { id: '12:c', pageId: '12', spaceId: '200', decidedAt: 1, text: [], context: [] },
+    ];
+    // A scorer that ranks every ENG decision above the OPS one and returns at most `limit` hits.
+    h.scorer.findForTopic = (entries, _t, limit) =>
+      entries.slice(0, limit).map((e, i) => ({ id: e.id, pageId: e.pageId, decidedAt: 1, score: 0.9 - i / 100, sharedTerms: ['cach'], displayTerms: ['cach'] }));
+    h.gate.setReadable(A, [...eng, '12']);
+    const ops = await h.service.findDecisions(h.ctx(A, { surface: 'action' }), { topic: 'cache', spaceKey: 'OPS', limit: 5 });
+    expect(ops.decisions.map((m) => m.decision.id)).toEqual(['12:c']);
+    const all = await h.service.findDecisions(h.ctx(A, { surface: 'action' }), { topic: 'cache', limit: 5 });
+    expect(all.decisions.map((m) => m.decision.id)).not.toContain('12:c');
+  });
 });

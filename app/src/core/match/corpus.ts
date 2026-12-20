@@ -12,7 +12,7 @@ export function toCorpusEntry(r: DecisionRecord): CorpusEntry {
   const text = uniqueTerms(r.text);
   const inText = new Set(text);
   const context = uniqueTerms(`${r.pageTitle} ${r.sectionPath ?? ''}`).filter((t) => !inText.has(t));
-  return { id: r.id, pageId: r.pageId, decidedAt: r.decidedAt, text, context };
+  return { id: r.id, pageId: r.pageId, spaceId: r.spaceId, decidedAt: r.decidedAt, text, context };
 }
 
 /**

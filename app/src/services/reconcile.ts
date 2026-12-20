@@ -1,5 +1,6 @@
 // Daily reconcile: the safety net behind page events and the backfill (design f6).
-//  1. Start a scan if none ever ran (the installed event may have been missed) or one stalled.
+//  1. Start a scan if none ever ran (the installed event may have been missed), one stalled, or the last finished
+//     scan used an older extractor (pages unchanged since then would otherwise keep their old records).
 //  2. Queue page jobs for pages modified since the watermark.
 //  3. Queue remove jobs for stored decisions whose page no longer exists.
 //  4. Warm the Jira project-key cache.
@@ -9,7 +10,7 @@ import type { IndexerService, ScanService } from '../contracts/services';
 import { isAppError } from '../contracts/errors';
 import { LIMITS } from '../config/limits';
 import { Corpus } from './corpus';
-import { createJobRunner, Indexer, noopLog, type ExtractFn, type LogFn } from './indexer';
+import { createJobRunner, EXTRACTOR_VERSION, Indexer, noopLog, type ExtractFn, type LogFn } from './indexer';
 import { SCAN_STATE_KEY, Scanner, type ScanState } from './scan';
 
 export const RECONCILE_KEY = 'reconcile:watermark';
@@ -66,6 +67,10 @@ export class Reconciler {
       const stalled = s && s.state === 'running' && nowMs - s.heartbeatAt > SCAN_RESUME_AFTER_MIN * 60_000;
       if (!s || stalled) {
         const r = await this.deps.scan.start(s ? 'resume' : 'install');
+        result.scanStarted = r.started;
+      } else if (s.state === 'done' && (s.extractorVersion ?? 0) < EXTRACTOR_VERSION) {
+        // The version guard re-reads every page indexed by an older extractor; current pages are skipped cheaply.
+        const r = await this.deps.scan.start('upgrade');
         result.scanStarted = r.started;
       }
     });

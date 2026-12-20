@@ -54,8 +54,13 @@ export function isValidIssueKey(v: unknown): v is string {
   return typeof v === 'string' && ISSUE_KEY_RE.test(v);
 }
 
+/** Rovo may pass "mc-63" or " MC-63 ": trim and upper-case before checking (judge round 2). Long input is left as is and fails. */
+function normIssueKey(s: string): string {
+  return s.length <= 64 ? s.trim().toUpperCase() : s;
+}
+
 export function validateIssueKey(v: unknown, field = 'issueKey'): string {
-  const s = str(v, field);
+  const s = normIssueKey(str(v, field));
   if (!ISSUE_KEY_RE.test(s)) bad(`${field} is not a valid work item key`);
   return s;
 }
@@ -124,7 +129,8 @@ export function issueKeyFromActionContext(context: unknown): string | undefined 
   if (typeof context !== 'object' || context === null) return undefined;
   const jira = (context as Record<string, unknown>).jira;
   if (typeof jira !== 'object' || jira === null) return undefined;
-  const key = (jira as Record<string, unknown>).issueKey;
+  const raw = (jira as Record<string, unknown>).issueKey;
+  const key = typeof raw === 'string' ? normIssueKey(raw) : raw;
   return isValidIssueKey(key) ? key : undefined;
 }
 

@@ -16,6 +16,7 @@ describe('toCorpusEntry', () => {
     expect(e).toEqual({
       id: 'p-1:a',
       pageId: 'p-1',
+      spaceId: 'sp-1',
       decidedAt: 42,
       text: ['cach', 'rate', 'dai'],
       context: ['platform', 'meet', 'note', 'sync'],

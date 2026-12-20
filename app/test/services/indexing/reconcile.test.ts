@@ -1,7 +1,7 @@
 // Reconciler: watermark, scan start/resume, liveness -> remove jobs, error isolation.
 import { describe, expect, it } from 'vitest';
 import { AppError } from '../../../src/contracts/errors';
-import { Indexer } from '../../../src/services/indexer';
+import { EXTRACTOR_VERSION, Indexer } from '../../../src/services/indexer';
 import { RECONCILE_KEY, Reconciler, type ReconcileState } from '../../../src/services/reconcile';
 import { SCAN_STATE_KEY, Scanner, type ScanState } from '../../../src/services/scan';
 import { FakeClock, FakeConfluence, FakeQueue, FakeStore, makePage } from '../../fakes/core';
@@ -38,7 +38,7 @@ describe('Reconciler: scan', () => {
 
   it('leaves a healthy or finished scan alone', async () => {
     const { reconciler, store, queue, clock } = setup();
-    const base: ScanState = { runId: 'x', state: 'running', startedAt: 0, heartbeatAt: clock.nowMs() - 20 * 60_000, batchNo: 0, pagesSeen: 0, decisions: 0, capped: false };
+    const base: ScanState = { runId: 'x', state: 'running', startedAt: 0, heartbeatAt: clock.nowMs() - 20 * 60_000, batchNo: 0, pagesSeen: 0, decisions: 0, capped: false, extractorVersion: EXTRACTOR_VERSION };
     await store.kv.set(SCAN_STATE_KEY, base); // 20 min old: stale for Rescan, not yet for reconcile (30)
     expect((await reconciler.run()).scanStarted).toBe(false);
     await store.kv.set(SCAN_STATE_KEY, { ...base, state: 'done' });
@@ -46,9 +46,24 @@ describe('Reconciler: scan', () => {
     expect(queue.jobs.filter((j) => j.kind === 'scan')).toHaveLength(0);
   });
 
+  it('rescans once when the last finished scan used an older extractor (judge round 2)', async () => {
+    const { reconciler, store, queue } = setup();
+    const done: ScanState = { runId: 'x', state: 'done', startedAt: 0, heartbeatAt: 0, batchNo: 1, pagesSeen: 0, decisions: 0, capped: false };
+    await store.kv.set(SCAN_STATE_KEY, done); // no version: written before versions were recorded
+    expect((await reconciler.run()).scanStarted).toBe(true);
+    const st = await store.kv.get<ScanState>(SCAN_STATE_KEY);
+    expect(st?.extractorVersion).toBe(EXTRACTOR_VERSION);
+    expect(queue.jobs.filter((j) => j.kind === 'scan')).toHaveLength(1);
+    // Once a scan with the current extractor has finished, nothing more starts.
+    await store.kv.set(SCAN_STATE_KEY, { ...done, extractorVersion: EXTRACTOR_VERSION - 1 });
+    expect((await reconciler.run()).scanStarted).toBe(true);
+    await store.kv.set(SCAN_STATE_KEY, { ...done, extractorVersion: EXTRACTOR_VERSION });
+    expect((await reconciler.run()).scanStarted).toBe(false);
+  });
+
   it('resumes a scan whose heartbeat is older than 30 minutes', async () => {
     const { reconciler, store, queue, clock } = setup();
-    await store.kv.set(SCAN_STATE_KEY, { runId: 'x', state: 'running', startedAt: 0, heartbeatAt: clock.nowMs() - 31 * 60_000, batchNo: 3, cursor: '40', pagesSeen: 40, decisions: 5, capped: false } satisfies ScanState);
+    await store.kv.set(SCAN_STATE_KEY, { runId: 'x', state: 'running', startedAt: 0, heartbeatAt: clock.nowMs() - 31 * 60_000, batchNo: 3, cursor: '40', pagesSeen: 40, decisions: 5, capped: false, extractorVersion: EXTRACTOR_VERSION } satisfies ScanState);
     const r = await reconciler.run();
     expect(r.scanStarted).toBe(true);
     expect(queue.jobs.find((j) => j.kind === 'scan')).toMatchObject({ runId: 'r1', cursor: '40', batchNo: 0 });
@@ -70,7 +85,7 @@ describe('Reconciler: recent pages and the watermark', () => {
   it('stops at the page older than watermark minus one hour', async () => {
     const { reconciler, addAt, pageJobs, store, clock, queue } = setup();
     await store.kv.set(RECONCILE_KEY, { watermarkMs: clock.nowMs() - 10 * HOUR, ranAtMs: 0 } satisfies ReconcileState);
-    await store.kv.set(SCAN_STATE_KEY, { runId: 'x', state: 'done', startedAt: 0, heartbeatAt: 0, batchNo: 1, pagesSeen: 0, decisions: 0, capped: false } satisfies ScanState);
+    await store.kv.set(SCAN_STATE_KEY, { runId: 'x', state: 'done', startedAt: 0, heartbeatAt: 0, batchNo: 1, pagesSeen: 0, decisions: 0, capped: false, extractorVersion: EXTRACTOR_VERSION } satisfies ScanState);
     addAt('1', 2);
     addAt('2', 10.5); // within the 1 h overlap
     addAt('3', 11.5); // older than watermark - 1 h
@@ -97,7 +112,7 @@ describe('Reconciler: recent pages and the watermark', () => {
 
   it('skips pages whose current version is already stored', async () => {
     const { reconciler, confluence, addAt, pageJobs, store, clock } = setup();
-    await store.kv.set(SCAN_STATE_KEY, { runId: 'x', state: 'done', startedAt: 0, heartbeatAt: 0, batchNo: 1, pagesSeen: 0, decisions: 0, capped: false } satisfies ScanState);
+    await store.kv.set(SCAN_STATE_KEY, { runId: 'x', state: 'done', startedAt: 0, heartbeatAt: 0, batchNo: 1, pagesSeen: 0, decisions: 0, capped: false, extractorVersion: EXTRACTOR_VERSION } satisfies ScanState);
     addAt('1', 1, 4);
     addAt('2', 1, 2);
     addAt('3', 1, 1);
@@ -110,7 +125,7 @@ describe('Reconciler: recent pages and the watermark', () => {
 
   it('caps at 250 pages, starts a scan to catch up, and still moves the watermark', async () => {
     const { reconciler, confluence, store, queue, clock } = setup();
-    await store.kv.set(SCAN_STATE_KEY, { runId: 'x', state: 'done', startedAt: 0, heartbeatAt: 0, batchNo: 1, pagesSeen: 0, decisions: 0, capped: false } satisfies ScanState);
+    await store.kv.set(SCAN_STATE_KEY, { runId: 'x', state: 'done', startedAt: 0, heartbeatAt: 0, batchNo: 1, pagesSeen: 0, decisions: 0, capped: false, extractorVersion: EXTRACTOR_VERSION } satisfies ScanState);
     await store.kv.set(RECONCILE_KEY, { watermarkMs: clock.nowMs() - 100 * HOUR, ranAtMs: 0 } satisfies ReconcileState);
     for (let i = 1; i <= 300; i++) {
       confluence.addPage(makePage({ pageId: String(i), versionCreatedAt: new Date(clock.nowMs() - HOUR).toISOString() }));
@@ -125,7 +140,7 @@ describe('Reconciler: recent pages and the watermark', () => {
   it('first reconcile after a finished scan on a big site starts no second full scan (the scan start seeds the watermark)', async () => {
     const { reconciler, confluence, store, queue, clock } = setup();
     const scanStart = clock.nowMs() - 2 * HOUR; // the scan began 2 h ago and indexed every page then
-    await store.kv.set(SCAN_STATE_KEY, { runId: 'x', state: 'done', startedAt: scanStart, heartbeatAt: scanStart, finishedAt: scanStart + HOUR, batchNo: 9, pagesSeen: 400, decisions: 0, capped: false } satisfies ScanState);
+    await store.kv.set(SCAN_STATE_KEY, { runId: 'x', state: 'done', startedAt: scanStart, heartbeatAt: scanStart, finishedAt: scanStart + HOUR, batchNo: 9, pagesSeen: 400, decisions: 0, capped: false, extractorVersion: EXTRACTOR_VERSION } satisfies ScanState);
     for (let i = 1; i <= 300; i++) {
       // 295 pages untouched for days (the scan has them), 5 changed after the scan began
       const ageH = i <= 5 ? 0.5 : 48 + i;
@@ -141,7 +156,7 @@ describe('Reconciler: recent pages and the watermark', () => {
   it('the seeded watermark still catches a page changed after the scan began (a genuinely missed page)', async () => {
     const { reconciler, store, addAt, pageJobs, clock } = setup();
     const scanStart = clock.nowMs() - 3 * HOUR;
-    await store.kv.set(SCAN_STATE_KEY, { runId: 'x', state: 'done', startedAt: scanStart, heartbeatAt: scanStart, batchNo: 2, pagesSeen: 3, decisions: 0, capped: false } satisfies ScanState);
+    await store.kv.set(SCAN_STATE_KEY, { runId: 'x', state: 'done', startedAt: scanStart, heartbeatAt: scanStart, batchNo: 2, pagesSeen: 3, decisions: 0, capped: false, extractorVersion: EXTRACTOR_VERSION } satisfies ScanState);
     addAt('1', 1); // changed after the scan began, event missed
     addAt('2', 3.5); // inside the one-hour overlap before the scan start
     addAt('3', 30); // long before the scan: the scan indexed it
@@ -152,7 +167,7 @@ describe('Reconciler: recent pages and the watermark', () => {
   it('a stored watermark wins over the finished scan', async () => {
     const { reconciler, store, addAt, pageJobs, clock } = setup();
     await store.kv.set(RECONCILE_KEY, { watermarkMs: clock.nowMs() - 10 * HOUR, ranAtMs: 0 } satisfies ReconcileState);
-    await store.kv.set(SCAN_STATE_KEY, { runId: 'x', state: 'done', startedAt: clock.nowMs() - 2 * HOUR, heartbeatAt: 0, batchNo: 1, pagesSeen: 0, decisions: 0, capped: false } satisfies ScanState);
+    await store.kv.set(SCAN_STATE_KEY, { runId: 'x', state: 'done', startedAt: clock.nowMs() - 2 * HOUR, heartbeatAt: 0, batchNo: 1, pagesSeen: 0, decisions: 0, capped: false, extractorVersion: EXTRACTOR_VERSION } satisfies ScanState);
     addAt('1', 6); // before the scan, after the old watermark: still looked at
     await reconciler.run();
     expect(pageJobs()).toEqual(['1']);
@@ -162,7 +177,7 @@ describe('Reconciler: recent pages and the watermark', () => {
     for (const state of ['running', 'error'] as const) {
       const { reconciler, store, addAt, pageJobs, clock } = setup();
       const t = clock.nowMs() - 2 * HOUR;
-      await store.kv.set(SCAN_STATE_KEY, { runId: 'x', state, startedAt: t, heartbeatAt: clock.nowMs(), batchNo: 1, pagesSeen: 0, decisions: 0, capped: false } satisfies ScanState);
+      await store.kv.set(SCAN_STATE_KEY, { runId: 'x', state, startedAt: t, heartbeatAt: clock.nowMs(), batchNo: 1, pagesSeen: 0, decisions: 0, capped: false, extractorVersion: EXTRACTOR_VERSION } satisfies ScanState);
       addAt('1', 40); // older than that scan's start: it may not have reached it
       await reconciler.run();
       expect(pageJobs()).toEqual(['1']);
@@ -172,7 +187,7 @@ describe('Reconciler: recent pages and the watermark', () => {
   it('still catches up with a scan when more than 250 pages changed since the finished scan', async () => {
     const { reconciler, confluence, store, queue, clock } = setup();
     const scanStart = clock.nowMs() - 48 * HOUR;
-    await store.kv.set(SCAN_STATE_KEY, { runId: 'x', state: 'done', startedAt: scanStart, heartbeatAt: scanStart, batchNo: 9, pagesSeen: 400, decisions: 0, capped: false } satisfies ScanState);
+    await store.kv.set(SCAN_STATE_KEY, { runId: 'x', state: 'done', startedAt: scanStart, heartbeatAt: scanStart, batchNo: 9, pagesSeen: 400, decisions: 0, capped: false, extractorVersion: EXTRACTOR_VERSION } satisfies ScanState);
     for (let i = 1; i <= 300; i++) confluence.addPage(makePage({ pageId: String(i), versionCreatedAt: new Date(clock.nowMs() - HOUR).toISOString() }));
     const r = await reconciler.run();
     expect(r).toMatchObject({ queued: 250, capped: true, scanStarted: true });
@@ -183,7 +198,7 @@ describe('Reconciler: recent pages and the watermark', () => {
     const { reconciler, confluence, store, clock, projectKeyCalls } = setup();
     const w: ReconcileState = { watermarkMs: clock.nowMs() - 5 * HOUR, ranAtMs: 7 };
     await store.kv.set(RECONCILE_KEY, w);
-    await store.kv.set(SCAN_STATE_KEY, { runId: 'x', state: 'done', startedAt: 0, heartbeatAt: 0, batchNo: 1, pagesSeen: 0, decisions: 0, capped: false } satisfies ScanState);
+    await store.kv.set(SCAN_STATE_KEY, { runId: 'x', state: 'done', startedAt: 0, heartbeatAt: 0, batchNo: 1, pagesSeen: 0, decisions: 0, capped: false, extractorVersion: EXTRACTOR_VERSION } satisfies ScanState);
     confluence.listPages = async () => {
       throw new AppError('UPSTREAM_ERROR', 'down', true);
     };
@@ -213,7 +228,7 @@ describe('Reconciler: liveness', () => {
       const p = bodyPage(id, { decisions: [{ localId: 'a', text: `d${id}` }] });
       await indexer.indexPage(p, 'event');
     }
-    await ctx.store.kv.set(SCAN_STATE_KEY, { runId: 'x', state: 'done', startedAt: 0, heartbeatAt: 0, batchNo: 1, pagesSeen: 0, decisions: 0, capped: false } satisfies ScanState);
+    await ctx.store.kv.set(SCAN_STATE_KEY, { runId: 'x', state: 'done', startedAt: 0, heartbeatAt: 0, batchNo: 1, pagesSeen: 0, decisions: 0, capped: false, extractorVersion: EXTRACTOR_VERSION } satisfies ScanState);
   }
 
   it('queues remove jobs only for pages liveVersions does not return', async () => {

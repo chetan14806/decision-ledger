@@ -1,0 +1,2 @@
+# Holdout scenarios are hashed; keep them LF on every checkout.
+app/eval/holdout/*.json text eol=lf

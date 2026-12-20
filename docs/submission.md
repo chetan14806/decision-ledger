@@ -73,7 +73,7 @@ Decision Ledger indexes Confluence decision elements across a site and shows the
   - the full flow works: index 568 pages in under a minute, sample data, all three groups, register search;
   - the Rovo agent correctly flags that "Add tenant_id filter to the reports query" conflicts with "no tenant filters in application code".
 - A two-account test proved that a user without access to a Finance space never sees its decision, and nothing hints that it exists.
-- 1,165 automated tests, an offline evaluation over 22 scenarios, and a frozen holdout written by an independent author: 0 permission leaks in both, and Linked/Related exact on all 77 holdout queries.
+- 1,170 automated tests, an offline evaluation over 22 scenarios, and a frozen holdout written by an independent author: 0 permission leaks in both, and Linked/Related exact on all 77 holdout queries.
 
 ## What we learned
 Most of the value is in *where* and *how* a decision is shown, with its reason and source attached. A stated reason ("This work item links the page") builds more trust than a clever score. Permission checks have to be designed in from the first line, not added later.

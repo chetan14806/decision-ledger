@@ -20,7 +20,11 @@ describe('issue key', () => {
     expect(ISSUE_KEY_RE.test(k)).toBe(true);
     expect(validateIssueKey(k)).toBe(k);
   });
-  it.each(['proj-1', 'P-1', 'PROJ-0', 'PROJ-01', 'PROJ-12345678', 'ABCDEFGHIJK-1', '1ABC-1', 'PROJ-1 ', ' PROJ-1', 'PROJ-1\nX', 'PROJ_1', ''])(
+  it.each([['proj-1', 'PROJ-1'], ['PROJ-1 ', 'PROJ-1'], [' mc-63\t', 'MC-63']])('normalises %j to %s (judge round 2)', (k, want) => {
+    expect(validateIssueKey(k)).toBe(want);
+    expect(issueKeyFromActionContext({ jira: { issueKey: k } })).toBe(want);
+  });
+  it.each(['P-1', 'PROJ-0', 'PROJ-01', 'PROJ-12345678', 'ABCDEFGHIJK-1', '1ABC-1', 'PROJ-1\nX', 'PR OJ-1', 'PROJ_1', '', ' '])(
     'rejects %j',
     (k) => {
       badInput(() => validateIssueKey(k));

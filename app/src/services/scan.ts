@@ -6,7 +6,7 @@ import type { IndexerService, ScanService } from '../contracts/services';
 import type { AdminStatus } from '../contracts/types';
 import { isAppError } from '../contracts/errors';
 import { LIMITS } from '../config/limits';
-import { noopLog, type LogFn } from './indexer';
+import { EXTRACTOR_VERSION, noopLog, type LogFn } from './indexer';
 
 export const SCAN_STATE_KEY = 'scan:state';
 
@@ -24,6 +24,8 @@ export interface ScanState {
   decisions: number;
   capped: boolean;
   lastError?: string;
+  /** EXTRACTOR_VERSION the scan ran with; reconcile rescans when the code's version is newer (judge round 2). */
+  extractorVersion?: number;
 }
 
 export interface ScanDeps {
@@ -52,7 +54,7 @@ export class Scanner implements ScanService {
     this.limits = deps.limits ?? LIMITS;
   }
 
-  async start(trigger: 'install' | 'manual' | 'resume') {
+  async start(trigger: 'install' | 'manual' | 'resume' | 'upgrade') {
     const { store, queue, clock } = this.deps;
     const now = clock.nowMs();
     const cur = await store.kv.get<ScanState>(SCAN_STATE_KEY);
@@ -72,6 +74,7 @@ export class Scanner implements ScanService {
       pagesSeen: carry?.pagesSeen ?? 0,
       decisions: carry?.decisions ?? 0,
       capped: false,
+      extractorVersion: EXTRACTOR_VERSION,
     };
     if (carry?.cursor) state.cursor = carry.cursor;
     await store.kv.set(SCAN_STATE_KEY, state);

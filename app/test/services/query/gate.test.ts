@@ -127,9 +127,31 @@ describe('PermissionGate', () => {
       ids.push(id);
       await h.seedPage(id, [{ localId: 'a' }], { refs: [ref({ issueKey: 'MC-5', pageId: id, decisionIds: `${id}:a` })] });
     }
-    h.gate.setReadable(A, ids);
+    await h.seedPage('999', [{ localId: 'a', text: 'Unrelated rule' }]);
+    h.scorer.issueHits = [{ id: '999:a', score: 0.9, sharedTerms: ['rule'] }];
+    h.gate.setReadable(A, [...ids, '999']);
     const r = await h.service.decisionsForIssue(h.ctx(A), 'MC-5');
-    expect(h.gate.calls[0]?.pageIds.length).toBe(40);
+    // Judge round 2: pages past the first 40 are checked in a second batch, not dropped.
+    expect(h.gate.calls.map((c) => c.pageIds.length)).toEqual([40, 21]);
     expect(r.linked.length).toBe(20);
+    expect(r.suggested.map((m) => m.decision.id)).toEqual(['999:a']);
+  });
+
+  it('fails closed when any batch is unverified', async () => {
+    const h = makeHarness();
+    h.jira.addIssue(makeIssue({ key: 'MC-5' }));
+    const ids: string[] = [];
+    for (let i = 0; i < 50; i++) {
+      const id = String(300 + i);
+      ids.push(id);
+      await h.seedPage(id, [{ localId: 'a' }], { refs: [ref({ issueKey: 'MC-5', pageId: id, decisionIds: `${id}:a` })] });
+    }
+    h.gate.setReadable(A, ids);
+    const real = h.gate.readablePages.bind(h.gate);
+    let n = 0;
+    h.gate.readablePages = async (acc: string, pageIds: string[]) => (n++ === 1 ? { readable: new Set<string>(), verified: false } : real(acc, pageIds));
+    const r = await h.service.decisionsForIssue(h.ctx(A), 'MC-5');
+    expect([...r.linked, ...r.related, ...r.suggested]).toEqual([]);
+    expect(r.notices.map((x) => x.code)).toContain('PERMISSION_UNVERIFIED');
   });
 });

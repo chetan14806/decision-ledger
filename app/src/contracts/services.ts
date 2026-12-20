@@ -25,7 +25,7 @@ export interface IndexerService {
 
 export interface ScanService {
   start(
-    trigger: 'install' | 'manual' | 'resume',
+    trigger: 'install' | 'manual' | 'resume' | 'upgrade',
   ): Promise<{ started: boolean; reason?: 'ALREADY_RUNNING' }>;
   runJob(job: Extract<IndexJob, { kind: 'scan' }>, budgetMs: number): Promise<void>;
   status(): Promise<AdminStatus['scan']>;
@@ -35,6 +35,8 @@ export interface ScanService {
 export interface CorpusEntry {
   id: string;
   pageId: string;
+  /** Lets a space-filtered topic search score only that space (judge round 2). Optional for older fakes. */
+  spaceId?: string;
   decidedAt: number;
   text: string[];
   context: string[];

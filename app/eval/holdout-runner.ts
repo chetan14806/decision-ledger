@@ -17,9 +17,15 @@ const FROZEN_SHA256 = '9a63434242dc37817690475da1ca2822b879bace9b56a406b8f383740
 interface Run { scenario: Scenario; query: ScenarioQuery; outcome: Outcome; check: QueryCheck }
 const runs: Run[] = [];
 
+/**
+ * SHA-256 over the scenario files in name order, with CRLF read as LF: Git for Windows checks text files out
+ * with CRLF by default, which must not break the check (judge round 2). The frozen hash was taken over LF files.
+ */
 function frozenHash(): string {
   const h = createHash('sha256');
-  for (const f of readdirSync(DIR).filter((x) => /^h.*\.json$/.test(x)).sort()) h.update(readFileSync(join(DIR, f)));
+  for (const f of readdirSync(DIR).filter((x) => /^h.*\.json$/.test(x)).sort()) {
+    h.update(readFileSync(join(DIR, f), 'utf8').replace(/\r\n/g, '\n'), 'utf8');
+  }
   return h.digest('hex');
 }
 
@@ -60,7 +66,7 @@ describe('holdout (frozen, independent author)', () => {
     const md = [
       '# Holdout results',
       '',
-      `Frozen set: ${loadScenarios(DIR).length} scenarios, ${runs.length} queries (${issue.length} issue, ${runs.length - issue.length} topic). SHA-256 ${FROZEN_SHA256} (verified at run time).`,
+      `Frozen set: ${loadScenarios(DIR).length} scenarios, ${runs.length} queries (${issue.length} issue, ${runs.length - issue.length} topic). SHA-256 ${FROZEN_SHA256} (${frozenHash() === FROZEN_SHA256 ? 'verified at run time' : '**MISMATCH: the scenario files changed since they were frozen**'}).`,
       'Written by an independent agent that did not read the matcher code or the dev scenarios. Offline: real extractor, indexer and query service with in-memory fakes, so this measures the pipeline and the matching rules on unseen data, not live behaviour.',
       '',
       '| Measure | Result |',

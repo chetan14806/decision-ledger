@@ -266,16 +266,24 @@ export function createQueryService(deps: QueryDeps): QueryService {
     load: (readable: string[]) => Promise<DecisionRecord[]>,
   ): Promise<{ records: DecisionRecord[]; spaceKeys: Map<string, string> }> {
     const empty = { records: [] as DecisionRecord[], spaceKeys: new Map<string, string>() };
-    const toGate = livePages.slice(0, LIMITS.gateMaxPages);
+    // Judge round 2: more than gateMaxPages candidates are checked in batches (as the register does), up to
+    // LIVENESS_MAX_PAGES, instead of silently dropping everything after the first batch.
+    const toGate = livePages.slice(0, LIVENESS_MAX_PAGES);
     if (toGate.length === 0) return empty;
 
-    const g = await run.settle(() => gate.readablePages(ctx.accountId, toGate));
-    // Fail closed: a gate that errored, timed out or says "unverified" shows nothing gated.
-    if (!g.ok || !g.value.verified) {
-      flags.unverified = true;
-      return empty;
+    const batches: string[][] = [];
+    for (let i = 0; i < toGate.length; i += LIMITS.gateMaxPages) batches.push(toGate.slice(i, i + LIMITS.gateMaxPages));
+    const results = await Promise.all(batches.map((ids) => run.settle(() => gate.readablePages(ctx.accountId, ids))));
+    const readableSet = new Set<string>();
+    for (const g of results) {
+      // Fail closed: a batch that errored, timed out or says "unverified" means nothing gated is shown.
+      if (!g.ok || !g.value.verified) {
+        flags.unverified = true;
+        return empty;
+      }
+      for (const id of g.value.readable) readableSet.add(id);
     }
-    const readable = toGate.filter((id) => g.value.readable.has(id));
+    const readable = toGate.filter((id) => readableSet.has(id));
     if (readable.length === 0) return empty;
 
     const loaded = await run.settle(() => load(readable));
@@ -286,7 +294,7 @@ export function createQueryService(deps: QueryDeps): QueryService {
       return empty;
     }
     // Belt and braces: whatever the store returned, keep only readable pages.
-    const records = loaded.value.filter((r) => g.value.readable.has(r.pageId));
+    const records = loaded.value.filter((r) => readableSet.has(r.pageId));
 
     const missing = [...new Set(records.filter((r) => !r.spaceKey).map((r) => r.spaceId))];
     let spaceKeys = new Map<string, string>();
@@ -564,8 +572,22 @@ export function createQueryService(deps: QueryDeps): QueryService {
 
       let hits: SuggestHit[] = [];
       if (corpusR.ok) {
+        // Judge round 2: with a space filter, score only that space's decisions, so the top FIND_FETCH hits
+        // are not used up by other spaces. If the key lookup fails, fall back to filtering after the gate.
+        let entries: readonly CorpusEntry[] = corpusR.value.entries;
+        const wanted = q.spaceKey?.trim().toLowerCase();
+        if (wanted) {
+          const ids = [...new Set(entries.map((e) => e.spaceId).filter((s): s is string => !!s))];
+          const keys = ids.length > 0 ? await settle(() => confluence.spaceKeys(ids)) : undefined;
+          if (keys?.ok) {
+            const inSpace = new Set(ids.filter((id) => keys.value.get(id)?.toLowerCase() === wanted));
+            entries = entries.filter((e) => e.spaceId === undefined || inSpace.has(e.spaceId));
+          }
+        }
+        const allowed = entries === corpusR.value.entries ? undefined : new Set(entries.map((e) => e.id));
         try {
-          hits = scorer.findForTopic(corpusR.value.entries, topic, FIND_FETCH);
+          hits = scorer.findForTopic(entries, topic, FIND_FETCH);
+          if (allowed) hits = hits.filter((h) => allowed.has(h.id));
         } catch {
           hits = [];
         }

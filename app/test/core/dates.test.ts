@@ -60,6 +60,38 @@ describe('resolveDecidedAt', () => {
   it('ignores invalid inline dates', () => {
     expect(resolveDecidedAt({ inlineDates: ['nope'], pageVersionCreatedAt: page }, now).dateSource).toBe('page');
   });
+  it('ignores a future inline date (a deadline, not the decision day): the page date is used', () => {
+    const r = resolveDecidedAt({ inlineDates: ['2027-03-01'], pageVersionCreatedAt: page }, now);
+    expect(r).toEqual({ decidedAt: pageSec, dateSource: 'page' });
+  });
+  it('keeps the earlier inline dates and drops only the future one', () => {
+    const r = resolveDecidedAt({ inlineDates: ['2027-03-01', '2026-11-20'], pageVersionCreatedAt: page }, now);
+    expect(r).toEqual({ decidedAt: day('2026-11-20'), dateSource: 'inline-date' });
+  });
+  it('accepts an inline date on the day of the page version (midnight is not later than the edit)', () => {
+    expect(resolveDecidedAt({ inlineDates: ['2026-12-01'], pageVersionCreatedAt: page }, now)).toEqual({ decidedAt: day('2026-12-01'), dateSource: 'inline-date' });
+  });
+  it('a future inline date falls back to the stored page date when there is one', () => {
+    const previous = { decidedAt: pageSec - 86_400 * 30, dateSource: 'page' as const };
+    expect(resolveDecidedAt({ inlineDates: ['2027-03-01'], pageVersionCreatedAt: page, previous }, now)).toEqual(previous);
+  });
+  it('also ignores a date later than "now" when the page date is unreadable', () => {
+    const r = resolveDecidedAt({ inlineDates: ['2030-01-01', '2026-11-20'], pageVersionCreatedAt: 'bad' }, now);
+    expect(r).toEqual({ decidedAt: day('2026-11-20'), dateSource: 'inline-date' });
+    expect(resolveDecidedAt({ inlineDates: ['2030-01-01'], pageVersionCreatedAt: 'bad' }, now)).toEqual({ decidedAt: now, dateSource: 'page' });
+  });
+  it('keeps an inline date that is after the page version but not in the future', () => {
+    const r = resolveDecidedAt({ inlineDates: ['2026-12-10'], pageVersionCreatedAt: page }, now);
+    expect(r).toEqual({ decidedAt: day('2026-12-10'), dateSource: 'inline-date' });
+  });
+  it('a date exactly at "now" is not in the future', () => {
+    expect(resolveDecidedAt({ inlineDates: ['2027-01-15'], pageVersionCreatedAt: page }, day('2027-01-15')).dateSource).toBe('inline-date');
+    expect(resolveDecidedAt({ inlineDates: ['2027-01-15'], pageVersionCreatedAt: page }, day('2027-01-15') - 1).dateSource).toBe('page');
+  });
+  it('ignores a date later than "now" even when the page date is later still', () => {
+    const futurePage = '2027-06-01T00:00:00.000Z';
+    expect(resolveDecidedAt({ inlineDates: ['2027-03-01'], pageVersionCreatedAt: futurePage }, now).dateSource).toBe('page');
+  });
   it('keeps an earlier page date on later edits', () => {
     const previous = { decidedAt: pageSec - 86_400 * 30, dateSource: 'page' as const };
     expect(resolveDecidedAt({ inlineDates: [], pageVersionCreatedAt: page, previous }, now)).toEqual(previous);

@@ -122,6 +122,63 @@ describe('Reconciler: recent pages and the watermark', () => {
     expect((await store.kv.get<ReconcileState>(RECONCILE_KEY))?.watermarkMs).toBe(clock.nowMs() - HOUR);
   });
 
+  it('first reconcile after a finished scan on a big site starts no second full scan (the scan start seeds the watermark)', async () => {
+    const { reconciler, confluence, store, queue, clock } = setup();
+    const scanStart = clock.nowMs() - 2 * HOUR; // the scan began 2 h ago and indexed every page then
+    await store.kv.set(SCAN_STATE_KEY, { runId: 'x', state: 'done', startedAt: scanStart, heartbeatAt: scanStart, finishedAt: scanStart + HOUR, batchNo: 9, pagesSeen: 400, decisions: 0, capped: false } satisfies ScanState);
+    for (let i = 1; i <= 300; i++) {
+      // 295 pages untouched for days (the scan has them), 5 changed after the scan began
+      const ageH = i <= 5 ? 0.5 : 48 + i;
+      confluence.addPage(makePage({ pageId: String(i), versionCreatedAt: new Date(clock.nowMs() - ageH * HOUR).toISOString() }));
+    }
+    const r = await reconciler.run();
+    expect(r).toMatchObject({ queued: 5, capped: false, scanStarted: false });
+    expect(queue.jobs.filter((j) => j.kind === 'scan')).toHaveLength(0);
+    expect(queue.jobs.filter((j) => j.kind === 'page').map((j) => (j as { pageId: string }).pageId)).toEqual(['1', '2', '3', '4', '5']);
+    expect((await store.kv.get<ReconcileState>(RECONCILE_KEY))?.watermarkMs).toBe(clock.nowMs() - HOUR / 2); // the newest page; never before the seed
+  });
+
+  it('the seeded watermark still catches a page changed after the scan began (a genuinely missed page)', async () => {
+    const { reconciler, store, addAt, pageJobs, clock } = setup();
+    const scanStart = clock.nowMs() - 3 * HOUR;
+    await store.kv.set(SCAN_STATE_KEY, { runId: 'x', state: 'done', startedAt: scanStart, heartbeatAt: scanStart, batchNo: 2, pagesSeen: 3, decisions: 0, capped: false } satisfies ScanState);
+    addAt('1', 1); // changed after the scan began, event missed
+    addAt('2', 3.5); // inside the one-hour overlap before the scan start
+    addAt('3', 30); // long before the scan: the scan indexed it
+    await reconciler.run();
+    expect(pageJobs()).toEqual(['1', '2']);
+  });
+
+  it('a stored watermark wins over the finished scan', async () => {
+    const { reconciler, store, addAt, pageJobs, clock } = setup();
+    await store.kv.set(RECONCILE_KEY, { watermarkMs: clock.nowMs() - 10 * HOUR, ranAtMs: 0 } satisfies ReconcileState);
+    await store.kv.set(SCAN_STATE_KEY, { runId: 'x', state: 'done', startedAt: clock.nowMs() - 2 * HOUR, heartbeatAt: 0, batchNo: 1, pagesSeen: 0, decisions: 0, capped: false } satisfies ScanState);
+    addAt('1', 6); // before the scan, after the old watermark: still looked at
+    await reconciler.run();
+    expect(pageJobs()).toEqual(['1']);
+  });
+
+  it('does not seed from a scan that has not finished or that failed', async () => {
+    for (const state of ['running', 'error'] as const) {
+      const { reconciler, store, addAt, pageJobs, clock } = setup();
+      const t = clock.nowMs() - 2 * HOUR;
+      await store.kv.set(SCAN_STATE_KEY, { runId: 'x', state, startedAt: t, heartbeatAt: clock.nowMs(), batchNo: 1, pagesSeen: 0, decisions: 0, capped: false } satisfies ScanState);
+      addAt('1', 40); // older than that scan's start: it may not have reached it
+      await reconciler.run();
+      expect(pageJobs()).toEqual(['1']);
+    }
+  });
+
+  it('still catches up with a scan when more than 250 pages changed since the finished scan', async () => {
+    const { reconciler, confluence, store, queue, clock } = setup();
+    const scanStart = clock.nowMs() - 48 * HOUR;
+    await store.kv.set(SCAN_STATE_KEY, { runId: 'x', state: 'done', startedAt: scanStart, heartbeatAt: scanStart, batchNo: 9, pagesSeen: 400, decisions: 0, capped: false } satisfies ScanState);
+    for (let i = 1; i <= 300; i++) confluence.addPage(makePage({ pageId: String(i), versionCreatedAt: new Date(clock.nowMs() - HOUR).toISOString() }));
+    const r = await reconciler.run();
+    expect(r).toMatchObject({ queued: 250, capped: true, scanStarted: true });
+    expect(queue.jobs.filter((j) => j.kind === 'scan')).toHaveLength(1);
+  });
+
   it('keeps the old watermark when listing fails, and still runs the other steps', async () => {
     const { reconciler, confluence, store, clock, projectKeyCalls } = setup();
     const w: ReconcileState = { watermarkMs: clock.nowMs() - 5 * HOUR, ranAtMs: 7 };

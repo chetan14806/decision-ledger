@@ -18,11 +18,11 @@ import type { LogFields } from '../lib/log';
 /** KVS key bumped (to nowMs, as a string) on every change to the decisions. The corpus cache keys on it. */
 export const INDEX_VERSION_KEY = 'index:version';
 /**
- * Bump when extraction output changes (2 = trailing date dropped from quotes; 3 = template placeholders
+ * Bump when extraction output changes (2 = trailing date dropped from quotes; 3 = template placeholders; 4 = no mention names or author ids, 20 Dec
  * ignored; both 19 Dec), so pages indexed
  * by an older extractor are re-read by the next scan or reconcile even if the page itself is unchanged.
  */
-export const EXTRACTOR_VERSION = 3;
+export const EXTRACTOR_VERSION = 4;
 
 export type LogFn = (evt: string, fields?: LogFields) => void;
 export const noopLog: LogFn = () => {};
@@ -234,7 +234,7 @@ export class Indexer implements IndexerService {
       };
       const section = d.sectionPath.join(' > ');
       if (section) rec.sectionPath = section;
-      if (p.authorId) rec.pageAuthorId = p.authorId;
+      // The page author's account id is not stored: the app keeps no personal data (20 Dec).
       const own1 = csv(own);
       if (own1) rec.issueKeys = own1;
       const outside = csv(pageKeys.filter((k) => !own.has(k)));

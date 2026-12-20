@@ -8,6 +8,7 @@ import { isAppError } from '../contracts/errors';
 import type { QueryService, ViewerCtx } from '../contracts/services';
 import { LIMITS } from '../config/limits';
 import { isNeedsAuthError } from '../lib/errorResult';
+import { createInstallCache } from '../lib/installCache';
 import { log } from '../lib/log';
 import { extraActionKeys, FIND_INPUT_KEYS, ISSUE_INPUT_KEYS, validateFindDecisionsInput, validateIssueActionInput } from '../lib/validate';
 import { MAX_ACTION_DECISIONS, errorResult, formatMatches } from '../services/actionFormat';
@@ -17,15 +18,18 @@ import { createQueryService } from '../services/query';
 /** What Forge passes as the second argument of an action function. */
 interface ActionContext {
   principal?: { accountId?: string };
+  /** Names the installation (design d3); only used to key caches, never to authorise. */
+  installContext?: unknown;
+  installation?: unknown;
 }
 
 type ActionService = Pick<QueryService, 'findDecisions' | 'decisionsForIssue' | 'conflictCandidates'>;
 
 export interface ActionDeps {
-  /** Built lazily so a failure to wire the real adapters becomes a plain error result. */
-  service: () => Promise<ActionService> | ActionService;
+  /** Built lazily so a failure to wire the real adapters becomes a plain error result. The context keys any cache. */
+  service: (context?: unknown) => Promise<ActionService> | ActionService;
   /** Host of this Confluence site (L2). undefined = unknown: every page URL is then dropped. */
-  siteHost: () => Promise<string | undefined> | string | undefined;
+  siteHost: (context?: unknown) => Promise<string | undefined> | string | undefined;
   nowMs?: () => number;
 }
 
@@ -47,9 +51,9 @@ function failure(name: ActionName, e: unknown): ActionResult {
 export function createActionHandlers(deps: ActionDeps) {
   const nowMs = deps.nowMs ?? Date.now;
 
-  async function siteHost(): Promise<string | undefined> {
+  async function siteHost(context: ActionContext): Promise<string | undefined> {
     try {
-      return await deps.siteHost();
+      return await deps.siteHost(context);
     } catch {
       return undefined;
     }
@@ -70,14 +74,14 @@ export function createActionHandlers(deps: ActionDeps) {
 
       if (name === 'find-decisions') {
         const input = validateFindDecisionsInput(payload);
-        const service = await deps.service();
+        const service = await deps.service(context);
         const { decisions, notices } = await service.findDecisions(viewer(), {
           topic: input.topic,
           ...(input.spaceKey ? { spaceKey: input.spaceKey } : {}),
           limit: FIND_FETCH,
         });
         const out = formatMatches({
-          kind: 'topic', subject: input.topic, matches: decisions, notices, siteHost: await siteHost(),
+          kind: 'topic', subject: input.topic, matches: decisions, notices, siteHost: await siteHost(context),
           limit: Math.min(input.limit, MAX_ACTION_DECISIONS),
         });
         log('action_done', { action: name, status: out.status, n: out.decisions.length, ms: nowMs() - t0 });
@@ -88,13 +92,13 @@ export function createActionHandlers(deps: ActionDeps) {
       if (!issueKey) {
         return errorResult('Which work item do you mean? Give a key such as PROJ-123.', 'Ask the user for the work item key.');
       }
-      const service = await deps.service();
+      const service = await deps.service(context);
 
       if (name === 'decisions-for-issue') {
         const r = await service.decisionsForIssue(viewer(), issueKey);
         const out = formatMatches({
           kind: 'issue', subject: issueKey, matches: [...r.linked, ...r.related, ...r.suggested],
-          notices: r.notices, siteHost: await siteHost(),
+          notices: r.notices, siteHost: await siteHost(context),
         });
         log('action_done', { action: name, status: out.status, n: out.decisions.length, ms: nowMs() - t0 });
         return out;
@@ -110,7 +114,7 @@ export function createActionHandlers(deps: ActionDeps) {
         );
       }
       const out = formatMatches({
-        kind: 'conflict', subject: issueKey, matches: c.candidates, notices: c.notices, siteHost: await siteHost(),
+        kind: 'conflict', subject: issueKey, matches: c.candidates, notices: c.notices, siteHost: await siteHost(context),
         issue: c.issue,
       });
       log('action_done', { action: name, status: out.status, n: out.decisions.length, ms: nowMs() - t0 });
@@ -164,19 +168,13 @@ async function buildWired(): Promise<Wired> {
   return { service, siteHost };
 }
 
-let built: Promise<Wired> | undefined;
-
-function wired(): Promise<Wired> {
-  built ??= buildWired().catch((e: unknown) => {
-    built = undefined; // let a later invocation try again
-    throw e;
-  });
-  return built;
-}
+// One wiring (service, corpus cache, site host) per installation, not per function instance (design d3: the
+// action context carries `installContext`).
+const wired = createInstallCache(buildWired);
 
 const handlers = createActionHandlers({
-  service: async () => (await wired()).service,
-  siteHost: async () => (await wired()).siteHost(),
+  service: async (context) => (await wired(context)).service,
+  siteHost: async (context) => (await wired(context)).siteHost(),
 });
 
 export const findDecisions = handlers.findDecisions;

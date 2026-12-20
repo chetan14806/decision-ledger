@@ -13,6 +13,7 @@ with would yet you your yours yourself yourselves
 
 decision decisions decide decided deciding agree agreed agreement team page pages ticket tickets
 issue issues jira confluence need needs needed
+someone
 `;
 
 export const STOP_WORDS: ReadonlySet<string> = new Set(WORDS.split(/\s+/).filter(Boolean));

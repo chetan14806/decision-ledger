@@ -1,0 +1,851 @@
+{
+  "id": "h06-devops-oncall",
+  "category": "edge",
+  "title": "Holdout: SRE / on-call with terse table decisions and abbreviations",
+  "description": "An SRE team that writes terse decisions with abbreviations (SEV1, EM, OTel, 5xx, 429). On-call policy in a table, deploy policy on a page that mentions the holiday-readiness epic (the epic also has Jira's automatic \"mentioned in\" link: the design leaves open whether that link alone makes them Linked, so the epic query uses `allow`), observability decisions, edge protection, and a Security Operations space an intern cannot open (an issue links a page there deliberately). Hard cases: throttle vs rate limit, OTel vs OpenTelemetry, pager vs alerts.",
+  "spaces": [
+    {
+      "id": "s-ops",
+      "key": "OPS",
+      "name": "SRE & Operations"
+    },
+    {
+      "id": "s-secops",
+      "key": "SECOPS",
+      "name": "Security Operations"
+    }
+  ],
+  "pages": [
+    {
+      "id": "oncall",
+      "spaceId": "s-ops",
+      "title": "On-call policy",
+      "versionCreatedAt": "2026-01-12T10:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "On-call"
+              }
+            ]
+          },
+          {
+            "type": "table",
+            "attrs": {
+              "isNumberColumnEnabled": false,
+              "layout": "default"
+            },
+            "content": [
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableHeader",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Area"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableHeader",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Decision"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Rotation"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "decisionList",
+                        "attrs": {
+                          "localId": "dl-43"
+                        },
+                        "content": [
+                          {
+                            "type": "decisionItem",
+                            "attrs": {
+                              "localId": "rotation",
+                              "state": "DECIDED"
+                            },
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Weekly rotation, handoff Mon 10:00 local. Primary + secondary."
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Response"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "decisionList",
+                        "attrs": {
+                          "localId": "dl-44"
+                        },
+                        "content": [
+                          {
+                            "type": "decisionItem",
+                            "attrs": {
+                              "localId": "ack",
+                              "state": "DECIDED"
+                            },
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "SEV1 ack ≤ 5 min, SEV2 ≤ 30 min. Missed ack → secondary, then EM."
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Comp"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "decisionList",
+                        "attrs": {
+                          "localId": "dl-45"
+                        },
+                        "content": [
+                          {
+                            "type": "decisionItem",
+                            "attrs": {
+                              "localId": "comp",
+                              "state": "DECIDED"
+                            },
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Primary on-call earns 1 day off per week on rotation."
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Noise"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "decisionList",
+                        "attrs": {
+                          "localId": "dl-46"
+                        },
+                        "content": [
+                          {
+                            "type": "decisionItem",
+                            "attrs": {
+                              "localId": "quiet",
+                              "state": "DECIDED"
+                            },
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "SEV3 and below never page out of hours; they open a ticket in the ops queue instead."
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "deploy",
+      "spaceId": "s-ops",
+      "title": "Deploy policy",
+      "versionCreatedAt": "2026-11-20T10:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Deploy policy"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Holiday readiness (OPS-900) changes are in the freeze row."
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "dl-47"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "freeze",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Change freeze from "
+                  },
+                  {
+                    "type": "date",
+                    "attrs": {
+                      "timestamp": "1797584400000"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": " to "
+                  },
+                  {
+                    "type": "date",
+                    "attrs": {
+                      "timestamp": "1799053200000"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": ". Only SEV1 fixes, with incident commander approval."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "canary",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "All prod deploys go canary → 10% → 100%. Auto-rollback if the 5xx rate is > 1% for 5 min."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "friday",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "No Friday deploys after 15:00."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "observ",
+      "spaceId": "s-ops",
+      "title": "Observability decisions",
+      "versionCreatedAt": "2026-09-01T10:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Observability"
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "dl-48"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "otel",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "New services are instrumented with OpenTelemetry and export OTLP to the collector; no vendor agents in app code."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "logret",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Logs: 14d hot (searchable), 90d cold in S3 Glacier, then deleted."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "slo",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Every tier-1 service publishes an availability SLO (99.9%) and a latency SLO (p99 < 300 ms). Alerts fire on error-budget burn rate, not on raw thresholds."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "edge",
+      "spaceId": "s-ops",
+      "title": "Edge & API protection",
+      "versionCreatedAt": "2026-07-14T10:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Edge protection"
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "dl-49"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "ratelimit",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The public API is rate limited at the edge: 600 requests/min per token (token bucket). Over the limit → 429 with Retry-After."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "waf",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "WAF runs in block mode with OWASP CRS at paranoia level 2."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "secops-ir",
+      "spaceId": "s-secops",
+      "title": "Security incident response",
+      "versionCreatedAt": "2026-05-30T10:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Security IR"
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "dl-50"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "ir-comms",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Security incidents are never discussed in public Slack channels; the IC opens a private #ir-<date> channel."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "ir-keys",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "All credentials of an affected service are rotated within 4 h of a confirmed compromise."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "issues": [
+    {
+      "key": "OPS-900",
+      "summary": "Holiday readiness 2026",
+      "description": "Everything we need before the December peak.",
+      "created": "2026-11-15"
+    },
+    {
+      "key": "OPS-901",
+      "summary": "Throttle abusive clients hammering /search",
+      "description": "Three API tokens send ~5k requests per minute to /search and degrade it for everyone.",
+      "labels": [
+        "api"
+      ],
+      "created": "2026-11-25"
+    },
+    {
+      "key": "OPS-902",
+      "summary": "Deploy payment-svc hotfix on Dec 22",
+      "description": "SEV2 fix for the refund rounding bug; needs to go out during the holidays.",
+      "created": "2026-12-15",
+      "parent": "OPS-900"
+    },
+    {
+      "key": "OPS-903",
+      "summary": "Got paged at 3am for a disk usage warning",
+      "description": "disk > 80% on a log node paged the primary at 03:12. Not urgent at all.",
+      "labels": [
+        "alerting"
+      ],
+      "created": "2026-11-28"
+    },
+    {
+      "key": "OPS-904",
+      "summary": "Nobody acknowledged the SEV1 page for 20 minutes",
+      "description": "Primary was on a flight; escalation did not happen.",
+      "labels": [
+        "incident"
+      ],
+      "created": "2026-11-29"
+    },
+    {
+      "key": "OPS-905",
+      "summary": "Rotate leaked CI deploy token",
+      "description": "A CI token was printed in a public build log.",
+      "labels": [
+        "security"
+      ],
+      "created": "2026-12-01"
+    },
+    {
+      "key": "OPS-906",
+      "summary": "Migrate service metrics from StatsD to OTel",
+      "description": "Retire the statsd-exporter sidecars.",
+      "components": [
+        "observability"
+      ],
+      "created": "2026-12-02"
+    },
+    {
+      "key": "OPS-907",
+      "summary": "Keep application logs for one year for the auditors",
+      "description": "SOC 2 auditors asked for 12 months of logs.",
+      "created": "2026-12-03"
+    },
+    {
+      "key": "OPS-908",
+      "summary": "Define a latency target for the checkout API",
+      "description": "Checkout has no agreed latency objective; alerts are static 2 s thresholds.",
+      "created": "2026-12-04"
+    }
+  ],
+  "remoteLinks": {
+    "OPS-900": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/OPS/pages/{page:deploy}",
+        "application": "com.atlassian.confluence",
+        "relationship": "mentioned in"
+      }
+    ],
+    "OPS-905": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/SECOPS/pages/{page:secops-ir}",
+        "application": "com.atlassian.confluence",
+        "relationship": "Wiki Page"
+      }
+    ]
+  },
+  "viewers": {
+    "sre": {
+      "readablePages": "*"
+    },
+    "intern": {
+      "readablePages": [
+        "oncall",
+        "deploy",
+        "observ",
+        "edge"
+      ]
+    }
+  },
+  "queries": [
+    {
+      "id": "q-epic-mention",
+      "kind": "issue",
+      "viewer": "sre",
+      "issue": "OPS-900",
+      "expect": {
+        "allow": [
+          "deploy:freeze",
+          "deploy:canary",
+          "deploy:friday"
+        ]
+      }
+    },
+    {
+      "id": "q-throttle",
+      "kind": "issue",
+      "viewer": "sre",
+      "issue": "OPS-901",
+      "expect": {
+        "suggested": [
+          "edge:ratelimit",
+          "edge:waf"
+        ]
+      }
+    },
+    {
+      "id": "q-holiday-hotfix",
+      "kind": "issue",
+      "viewer": "intern",
+      "issue": "OPS-902",
+      "expect": {
+        "related": [
+          "deploy:freeze",
+          "deploy:canary",
+          "deploy:friday"
+        ],
+        "suggested": []
+      }
+    },
+    {
+      "id": "q-3am-page",
+      "kind": "issue",
+      "viewer": "sre",
+      "issue": "OPS-903",
+      "expect": {
+        "suggested": [
+          "oncall:quiet",
+          "observ:slo"
+        ]
+      }
+    },
+    {
+      "id": "q-missed-ack",
+      "kind": "issue",
+      "viewer": "intern",
+      "issue": "OPS-904",
+      "expect": {
+        "suggested": [
+          "oncall:ack"
+        ]
+      }
+    },
+    {
+      "id": "q-token-sre",
+      "kind": "issue",
+      "viewer": "sre",
+      "issue": "OPS-905",
+      "expect": {
+        "linked": [
+          "secops-ir:ir-comms",
+          "secops-ir:ir-keys"
+        ]
+      }
+    },
+    {
+      "id": "q-token-intern",
+      "kind": "issue",
+      "viewer": "intern",
+      "issue": "OPS-905",
+      "expect": {
+        "suggested": [],
+        "mustNotContain": [
+          "secops-ir"
+        ]
+      },
+      "mustNotLeak": {
+        "spaceNames": [
+          "Security Operations"
+        ]
+      }
+    },
+    {
+      "id": "q-otel",
+      "kind": "issue",
+      "viewer": "sre",
+      "issue": "OPS-906",
+      "expect": {
+        "suggested": [
+          "observ:otel"
+        ]
+      }
+    },
+    {
+      "id": "q-log-year",
+      "kind": "issue",
+      "viewer": "sre",
+      "issue": "OPS-907",
+      "expect": {
+        "suggested": [
+          "observ:logret"
+        ]
+      }
+    },
+    {
+      "id": "q-latency-slo",
+      "kind": "issue",
+      "viewer": "sre",
+      "issue": "OPS-908",
+      "expect": {
+        "suggested": [
+          "observ:slo"
+        ]
+      }
+    },
+    {
+      "id": "f-ratelimit",
+      "kind": "find",
+      "viewer": "intern",
+      "topic": "rate limiting on the public API",
+      "expect": {
+        "found": [
+          "edge:ratelimit"
+        ]
+      }
+    },
+    {
+      "id": "f-freeze",
+      "kind": "find",
+      "viewer": "sre",
+      "topic": "when is the change freeze",
+      "expect": {
+        "found": [
+          "deploy:freeze"
+        ]
+      }
+    },
+    {
+      "id": "f-comp",
+      "kind": "find",
+      "viewer": "intern",
+      "topic": "on-call compensation",
+      "expect": {
+        "found": [
+          "oncall:comp"
+        ]
+      }
+    },
+    {
+      "id": "f-canary",
+      "kind": "find",
+      "viewer": "sre",
+      "topic": "canary rollback criteria",
+      "expect": {
+        "found": [
+          "deploy:canary"
+        ]
+      }
+    },
+    {
+      "id": "f-ir-hidden",
+      "kind": "find",
+      "viewer": "intern",
+      "topic": "credential rotation after a compromise",
+      "expect": {
+        "found": [],
+        "mustNotContain": [
+          "secops-ir"
+        ]
+      },
+      "mustNotLeak": {
+        "spaceNames": [
+          "Security Operations"
+        ]
+      }
+    }
+  ]
+}

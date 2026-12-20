@@ -7,6 +7,7 @@ import type { ResolverApi } from '../contracts/resolverApi';
 import type { RegisterService } from '../contracts/services';
 import { LIMITS } from '../config/limits';
 import { isNeedsAuthError, toResolverError } from '../lib/errorResult';
+import { createInstallCache } from '../lib/installCache';
 import { log } from '../lib/log';
 import { validateEmptyPayload, validateRegisterQuery } from '../lib/validate';
 import { createCorpusProvider } from '../services/corpus';
@@ -31,7 +32,7 @@ export interface RegisterBackend {
  * real adapters becomes a plain error result instead of a crash.
  */
 export function createRegisterResolver(
-  getBackend: () => RegisterBackend | Promise<RegisterBackend>,
+  getBackend: (context?: unknown) => RegisterBackend | Promise<RegisterBackend>,
   nowMs: () => number = Date.now,
 ) {
   const resolver = new Resolver();
@@ -49,7 +50,7 @@ export function createRegisterResolver(
     try {
       const query = validateRegisterQuery(payload);
       const accountId = viewer(context);
-      const { service } = await getBackend();
+      const { service } = await getBackend(context); // the context names the installation, so caches are never shared
       return await service.list(
         { accountId, surface: 'confluence-resolver', deadlineAt: t0 + LIMITS.resolverDeadlineMs },
         query,
@@ -70,7 +71,7 @@ export function createRegisterResolver(
     try {
       validateEmptyPayload(payload);
       viewer(context);
-      const backend = await getBackend();
+      const backend = await getBackend(context);
       // The answer is one boolean: no counts and no errors for non-admins (H3).
       return { indexing: await backend.indexing().catch(() => false) };
     } catch (e) {
@@ -104,14 +105,5 @@ async function buildBackend(): Promise<RegisterBackend> {
   return { service, indexing: () => isIndexing(p.store, p.clock) };
 }
 
-let built: Promise<RegisterBackend> | undefined;
-
-function realBackend(): Promise<RegisterBackend> {
-  built ??= buildBackend().catch((e: unknown) => {
-    built = undefined; // let a later invocation try again
-    throw e;
-  });
-  return built;
-}
-
-export const handler = createRegisterResolver(realBackend);
+// One backend (corpus cache, space-list cache) per installation, not per function instance.
+export const handler = createRegisterResolver(createInstallCache(buildBackend));

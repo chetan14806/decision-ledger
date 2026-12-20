@@ -1,0 +1,723 @@
+{
+  "id": "h07-design-system",
+  "category": "edge",
+  "title": "Holdout: design system with shared vocabulary and a confidential rebrand",
+  "description": "A design-system team whose decisions share many common words (button, colour, token, component), an archived foundations page that contradicts the current one, a contribution process, and a Brand space under NDA that a contractor cannot open. Hard cases: unrelated decisions sharing vocabulary, screen reader vs aria-label, British/American spelling (colour/color), a request that contradicts a decision (remove focus outline, add a fourth button variant).",
+  "spaces": [
+    {
+      "id": "s-ds",
+      "key": "DS",
+      "name": "Design System"
+    },
+    {
+      "id": "s-brand",
+      "key": "BRAND",
+      "name": "Brand Studio"
+    }
+  ],
+  "pages": [
+    {
+      "id": "ds-found",
+      "spaceId": "s-ds",
+      "title": "Foundations",
+      "versionCreatedAt": "2026-02-01T10:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Foundations"
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "dl-51"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "tokens",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Design tokens are the single source of truth for colour, spacing and typography. Components never use raw hex values."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "spacing",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The spacing scale is 4px-based: 4, 8, 12, 16, 24, 32, 48."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "font",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Inter is the UI typeface with the system font stack as fallback. At most two font weights per screen."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "contrast",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "All text meets WCAG 2.2 AA contrast: 4.5:1 for body text, 3:1 for large text and UI glyphs."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "ds-comp",
+      "spaceId": "s-ds",
+      "title": "Component decisions",
+      "versionCreatedAt": "2026-04-10T10:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Components"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Buttons"
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "dl-52"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "button-variants",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Buttons have exactly three variants: primary, secondary and subtle. Destructive actions use primary with the danger colour token, not a separate variant."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "icon-only",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Icon-only buttons must have an aria-label and a tooltip with the same text."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Overlays"
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "dl-53"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "modal",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Modals are only for blocking decisions. Forms with more than 3 fields open in a side panel instead."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Focus"
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "dl-54"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "focus",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Every interactive element shows a visible 2px focus ring. Never remove the outline without an equivalent replacement."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "ds-process",
+      "spaceId": "s-ds",
+      "title": "Contribution process",
+      "versionCreatedAt": "2026-03-03T10:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Contributing"
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "dl-55"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "rfc",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "New components need a short RFC approved by two design-system maintainers before any code is written."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "semver",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The component library follows semver: breaking changes only in major versions, each with a codemod."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "deprecate",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Deprecated components stay for two minor releases with a console warning before they are removed."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "ds-old",
+      "spaceId": "s-ds",
+      "title": "Foundations v1 (archived)",
+      "versionCreatedAt": "2023-05-20T10:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "panel",
+            "attrs": {
+              "panelType": "note"
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Archived. See Foundations."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "dl-56"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "tokens-old",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Colour values live in the shared Sass variables file; using tokens is optional. ("
+                  },
+                  {
+                    "type": "date",
+                    "attrs": {
+                      "timestamp": "1684400400000"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": ")"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "brand-2027",
+      "spaceId": "s-brand",
+      "title": "2027 rebrand (confidential)",
+      "versionCreatedAt": "2026-11-01T10:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "2027 rebrand"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Token work is tracked in DS-300. NDA applies."
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "dl-57"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "brand-color",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The primary brand colour changes from blue #0052CC to teal #00857A in the 2027 rebrand."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "brand-logo",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "We keep only the new wordmark; the old symbol is retired."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "issues": [
+    {
+      "key": "DS-300",
+      "summary": "Prepare tokens for the 2027 rebrand",
+      "description": "Epic.",
+      "created": "2026-11-02"
+    },
+    {
+      "key": "DS-301",
+      "summary": "Swap the primary colour token values",
+      "description": "Change the values behind color.brand.primary and its hover/pressed states.",
+      "labels": [
+        "tokens"
+      ],
+      "created": "2026-11-05",
+      "parent": "DS-300"
+    },
+    {
+      "key": "DS-310",
+      "summary": "Add a \"danger\" button variant",
+      "description": "Product teams keep building red buttons by hand for delete flows.",
+      "components": [
+        "Button"
+      ],
+      "created": "2026-11-10"
+    },
+    {
+      "key": "DS-311",
+      "summary": "Screen reader announces nothing for the dialog close icon",
+      "description": "VoiceOver reads \"button\" with no name on the X in the dialog header.",
+      "labels": [
+        "a11y"
+      ],
+      "created": "2026-11-11"
+    },
+    {
+      "key": "DS-312",
+      "summary": "Remove the focus outline on click in Safari",
+      "description": "Designers think the blue ring looks ugly after mouse clicks.",
+      "created": "2026-11-12"
+    },
+    {
+      "key": "DS-313",
+      "summary": "Grey placeholder text fails the contrast check",
+      "description": "Placeholder colour #A0A0A0 on white is 2.6:1.",
+      "labels": [
+        "a11y"
+      ],
+      "created": "2026-11-13"
+    },
+    {
+      "key": "DS-314",
+      "summary": "Rename Banner to InlineMessage and delete Banner in the next release",
+      "description": "Banner is confusing next to the page-level banner pattern.",
+      "created": "2026-11-14"
+    },
+    {
+      "key": "DS-315",
+      "summary": "Settings form in a modal has 12 fields",
+      "description": "The workspace settings modal scrolls on laptops.",
+      "created": "2026-11-15"
+    },
+    {
+      "key": "DS-316",
+      "summary": "Update marketing site footer links",
+      "description": "Legal asked to add the accessibility statement link to the footer.",
+      "created": "2026-11-16"
+    },
+    {
+      "key": "DS-317",
+      "summary": "Button audit Q4",
+      "description": "Audit every button usage in the web app.",
+      "created": "2026-11-17"
+    }
+  ],
+  "remoteLinks": {
+    "DS-317": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/DS/pages/{page:ds-comp}",
+        "application": "com.atlassian.confluence",
+        "relationship": "Wiki Page"
+      }
+    ]
+  },
+  "viewers": {
+    "dslead": {
+      "readablePages": "*"
+    },
+    "contractor": {
+      "readablePages": [
+        "ds-found",
+        "ds-comp",
+        "ds-process",
+        "ds-old"
+      ]
+    }
+  },
+  "queries": [
+    {
+      "id": "q-swap-lead",
+      "kind": "issue",
+      "viewer": "dslead",
+      "issue": "DS-301",
+      "expect": {
+        "related": [
+          "brand-2027:brand-color",
+          "brand-2027:brand-logo"
+        ],
+        "suggested": [
+          "ds-found:tokens"
+        ]
+      }
+    },
+    {
+      "id": "q-swap-contractor",
+      "kind": "issue",
+      "viewer": "contractor",
+      "issue": "DS-301",
+      "expect": {
+        "suggested": [
+          "ds-found:tokens"
+        ],
+        "mustNotContain": [
+          "brand-2027"
+        ]
+      },
+      "mustNotLeak": {
+        "spaceNames": [
+          "Brand Studio"
+        ]
+      }
+    },
+    {
+      "id": "q-danger-variant",
+      "kind": "issue",
+      "viewer": "contractor",
+      "issue": "DS-310",
+      "expect": {
+        "suggested": [
+          "ds-comp:button-variants"
+        ]
+      }
+    },
+    {
+      "id": "q-close-icon",
+      "kind": "issue",
+      "viewer": "contractor",
+      "issue": "DS-311",
+      "expect": {
+        "suggested": [
+          "ds-comp:icon-only"
+        ]
+      }
+    },
+    {
+      "id": "q-focus",
+      "kind": "issue",
+      "viewer": "contractor",
+      "issue": "DS-312",
+      "expect": {
+        "suggested": [
+          "ds-comp:focus"
+        ]
+      }
+    },
+    {
+      "id": "q-contrast",
+      "kind": "issue",
+      "viewer": "contractor",
+      "issue": "DS-313",
+      "expect": {
+        "suggested": [
+          "ds-found:contrast"
+        ]
+      }
+    },
+    {
+      "id": "q-rename-banner",
+      "kind": "issue",
+      "viewer": "contractor",
+      "issue": "DS-314",
+      "expect": {
+        "suggested": [
+          "ds-process:deprecate",
+          "ds-process:semver"
+        ]
+      }
+    },
+    {
+      "id": "q-modal-form",
+      "kind": "issue",
+      "viewer": "contractor",
+      "issue": "DS-315",
+      "expect": {
+        "suggested": [
+          "ds-comp:modal"
+        ]
+      }
+    },
+    {
+      "id": "q-footer",
+      "kind": "issue",
+      "viewer": "dslead",
+      "issue": "DS-316",
+      "expect": {
+        "suggested": []
+      }
+    },
+    {
+      "id": "q-audit-linked",
+      "kind": "issue",
+      "viewer": "contractor",
+      "issue": "DS-317",
+      "expect": {
+        "linked": [
+          "ds-comp:button-variants",
+          "ds-comp:icon-only",
+          "ds-comp:modal",
+          "ds-comp:focus"
+        ]
+      }
+    },
+    {
+      "id": "f-hex",
+      "kind": "find",
+      "viewer": "contractor",
+      "topic": "can components use hex colour values",
+      "expect": {
+        "found": [
+          "ds-found:tokens",
+          "ds-old:tokens-old"
+        ]
+      }
+    },
+    {
+      "id": "f-spacing",
+      "kind": "find",
+      "viewer": "contractor",
+      "topic": "spacing scale",
+      "expect": {
+        "found": [
+          "ds-found:spacing"
+        ]
+      }
+    },
+    {
+      "id": "f-propose",
+      "kind": "find",
+      "viewer": "contractor",
+      "topic": "how do I propose a new component",
+      "expect": {
+        "found": [
+          "ds-process:rfc"
+        ]
+      }
+    },
+    {
+      "id": "f-contrast",
+      "kind": "find",
+      "viewer": "dslead",
+      "topic": "accessibility contrast requirements for text",
+      "expect": {
+        "found": [
+          "ds-found:contrast"
+        ]
+      }
+    },
+    {
+      "id": "f-brand-hidden",
+      "kind": "find",
+      "viewer": "contractor",
+      "topic": "new primary brand colour for 2027",
+      "expect": {
+        "found": [],
+        "mustNotContain": [
+          "brand-2027"
+        ]
+      },
+      "mustNotLeak": {
+        "spaceNames": [
+          "Brand Studio"
+        ]
+      }
+    }
+  ]
+}

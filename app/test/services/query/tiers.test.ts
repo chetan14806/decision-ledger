@@ -1,5 +1,6 @@
 // Tier paths of QueryService.decisionsForIssue: Linked, Related (page mention, via parent), Suggested.
 import { describe, expect, it } from 'vitest';
+import { AppError } from '../../../src/contracts/errors';
 import { makeIssue } from '../../fakes/core';
 import { makeHarness, ref } from '../../fakes/wp5/harness';
 
@@ -214,6 +215,47 @@ describe('Jira data missing', () => {
     expect(r.linked).toHaveLength(1);
     expect(r.linked[0]?.newerThanIssue).toBe(false);
     expect(r.suggested).toEqual([]);
+    expect(r.notices.map((n) => n.code)).toEqual(['JIRA_NOT_CONNECTED']);
+  });
+
+  it('an unknown connection state (probe failed or timed out) is not "Jira is not connected": Jira data is still used', async () => {
+    const link = [{ url: 'https://example.atlassian.net/wiki/spaces/ENG/pages/53', pageId: '53', isConfluence: true }];
+    for (const failure of [
+      new AppError('UPSTREAM_TIMEOUT', 'jira.probe timed out', true),
+      new AppError('UPSTREAM_ERROR', 'jira.probe failed (503)', true),
+      new AppError('RATE_LIMITED', 'jira.probe was rate limited', true),
+      new Error('socket hang up'),
+    ]) {
+      const h = setup();
+      await h.seedPage('53', [{ localId: 'a', decidedAt: 1_764_000_000 }]);
+      h.jira.links.set('MC-5', link);
+      h.gate.setReadable(A, ['53']);
+      h.jira.isConnected = async () => { throw failure; };
+      const r = await h.service.decisionsForIssue(h.ctx(A), 'MC-5');
+      expect(r.linked.map((m) => m.decision.id)).toEqual(['53:a']); // found through the remote link, so Jira was used
+      expect(r.notices.map((n) => n.code)).not.toContain('JIRA_NOT_CONNECTED');
+      expect(r.notices.map((n) => n.message).join(' ')).not.toMatch(/not connected/i);
+    }
+  });
+
+  it('a hanging probe is cut off at the call timeout and still counts as unknown, not "not connected"', async () => {
+    const h = makeHarness({ callTimeoutMs: 20 });
+    h.jira.addIssue(makeIssue({ key: 'MC-5' }));
+    await h.seedPage('54', [{ localId: 'a' }]);
+    h.jira.links.set('MC-5', [{ url: 'https://example.atlassian.net/wiki/spaces/ENG/pages/54', pageId: '54', isConfluence: true }]);
+    h.gate.setReadable(A, ['54']);
+    h.jira.isConnected = () => new Promise<boolean>(() => {});
+    const r = await h.service.decisionsForIssue(h.ctx(A), 'MC-5');
+    expect(r.linked.map((m) => m.decision.id)).toEqual(['54:a']);
+    expect(r.notices.map((n) => n.code)).not.toContain('JIRA_NOT_CONNECTED');
+    expect(r.notices.map((n) => n.code)).toContain('PARTIAL_TIMEOUT'); // the existing, non-alarming notice
+  });
+
+  it('a definite "not connected" (the platform says so) still shows the notice', async () => {
+    const h = setup();
+    h.jira.connected = false;
+    h.gate.setReadable(A, []);
+    const r = await h.service.decisionsForIssue(h.ctx(A), 'MC-5');
     expect(r.notices.map((n) => n.code)).toEqual(['JIRA_NOT_CONNECTED']);
   });
 

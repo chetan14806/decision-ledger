@@ -232,8 +232,8 @@ function flattenNode(node: unknown, ctx: Ctx, sink: Sink, acc: Acc, nesting: num
       // and never part of the page's content. A decision holding only this is empty and is dropped.
       return;
     case 'mention': {
-      const name = attrText()?.trim();
-      append(acc, name ? (name.startsWith('@') ? name : `@${name}`) : '@user');
+      // The person's display name is never stored (no personal data at rest, 20 Dec): a mention reads "@someone".
+      append(acc, '@someone');
       const id = str(attrs.id);
       if (id !== undefined && id !== '' && id.length <= 128) sink.mention(id);
       return;

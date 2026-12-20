@@ -131,7 +131,7 @@ describe('inline flattening', () => {
 
   it('flattens every inline node type into one clean line', () => {
     expect(d.text).toBe(
-      'Owner @Priya decided on 2025-01-27 status [APPROVED] 🎉 see MC-53 and [page] and ' +
+      'Owner @someone decided on 2025-01-27 status [APPROVED] 🎉 see MC-53 and [page] and ' +
         'docs.example.com/guides/very/long/path/that/keeps/going/and… and [link] file [file] macro MC-77 summary ' +
         'code MC-5 linked docs other site theirs',
     );
@@ -172,7 +172,7 @@ describe('inline flattening', () => {
       t(' ok'),
     ))));
     const d0 = x.decisions[0] as ExtractedDecision;
-    expect(d0.text).toBe('@user @Bob ok');
+    expect(d0.text).toBe('@someone @someone ok'); // display names are never stored
     expect(d0.mentionIds).toEqual(['u1']);
     expect(d0.inlineDates).toEqual([]);
   });

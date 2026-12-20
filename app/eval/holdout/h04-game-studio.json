@@ -1,0 +1,646 @@
+{
+  "id": "h04-game-studio",
+  "category": "normal",
+  "title": "Holdout: game studio (engine, netcode, live ops) with an unannounced project",
+  "description": "A mid-size game studio. Engine/tooling decisions inside expands and panels, multiplayer netcode, live-ops monetisation, and a space for an unannounced title that an outsourcing partner must not see. Hard cases: abbreviations (UE vs Unreal Engine, fps), synonyms (mystery crates vs loot boxes, rubber-banding vs lag compensation), a request that contradicts a decision.",
+  "spaces": [
+    {
+      "id": "s-game",
+      "key": "GAME",
+      "name": "Studio Engineering"
+    },
+    {
+      "id": "s-unann",
+      "key": "FALCON",
+      "name": "Project Falcon (unannounced)"
+    }
+  ],
+  "pages": [
+    {
+      "id": "eng-standards",
+      "spaceId": "s-game",
+      "title": "Engine & tooling decisions",
+      "versionCreatedAt": "2026-04-01T10:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Engine and tooling"
+              }
+            ]
+          },
+          {
+            "type": "expand",
+            "attrs": {
+              "title": "Engine version"
+            },
+            "content": [
+              {
+                "type": "decisionList",
+                "attrs": {
+                  "localId": "dl-29"
+                },
+                "content": [
+                  {
+                    "type": "decisionItem",
+                    "attrs": {
+                      "localId": "unreal",
+                      "state": "DECIDED"
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "We stay on Unreal Engine 5.3 until the vertical slice ships. No engine upgrades in the middle of a milestone."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "expand",
+            "attrs": {
+              "title": "Source control"
+            },
+            "content": [
+              {
+                "type": "decisionList",
+                "attrs": {
+                  "localId": "dl-30"
+                },
+                "content": [
+                  {
+                    "type": "decisionItem",
+                    "attrs": {
+                      "localId": "perforce",
+                      "state": "DECIDED"
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Art and level assets live in Perforce. Code for the tools repo moves to Git (with LFS); game code stays in Perforce."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "attrs": {
+              "panelType": "info"
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Perf targets agreed with the console partners."
+                  }
+                ]
+              },
+              {
+                "type": "decisionList",
+                "attrs": {
+                  "localId": "dl-31"
+                },
+                "content": [
+                  {
+                    "type": "decisionItem",
+                    "attrs": {
+                      "localId": "fps-target",
+                      "state": "DECIDED"
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Performance targets: 60 fps in performance mode on PS5 and Xbox Series X; a locked 30 fps on Xbox Series S."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "dl-32"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "loc",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "All player-facing text uses string-table IDs; no hard-coded strings in Blueprints or widgets."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "netcode",
+      "spaceId": "s-game",
+      "title": "Multiplayer netcode",
+      "versionCreatedAt": "2026-06-18T10:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Netcode"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Discussed at the multiplayer guild on "
+              },
+              {
+                "type": "date",
+                "attrs": {
+                  "timestamp": "1781686800000"
+                }
+              },
+              {
+                "type": "text",
+                "text": "."
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "dl-33"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "tickrate",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Dedicated servers tick at 30 Hz; clients interpolate with a 100 ms buffer."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "rollback",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "No rollback netcode for the brawler mode. Hits are server-authoritative with lag compensation up to 150 ms; above that, the shooter's view is not trusted."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "matchmaking",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Matchmaking is skill-based (OpenSkill ratings) within a region. Cross-region matches only after 90 seconds in the queue."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "liveops",
+      "spaceId": "s-game",
+      "title": "Live ops & monetisation principles",
+      "versionCreatedAt": "2026-02-20T10:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Monetisation principles"
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "dl-34"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "no-lootbox",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "No paid loot boxes or randomised paid items. Cosmetics are sold directly in the shop with the price visible up front."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "season-length",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Seasons last 10 weeks. Battle pass rewards never return to the shop afterwards."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "falcon-pillars",
+      "spaceId": "s-unann",
+      "title": "Falcon: pillars and scope",
+      "versionCreatedAt": "2026-10-12T10:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Falcon pillars"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Prototype epic: GAME-500. Do not share outside the core team."
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "dl-35"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "falcon-platforms",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Falcon launches on PC and PS5 only. A Switch 2 port is out of scope for launch."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "falcon-engine",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Falcon uses our in-house engine fork, not Unreal."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "issues": [
+    {
+      "key": "GAME-401",
+      "summary": "Rubber-banding in ranked matches above 120 ms ping",
+      "description": "Players with 120-180 ms ping teleport back after melee hits. Seems to start where the server stops trusting the attacker.",
+      "labels": [
+        "multiplayer"
+      ],
+      "created": "2026-11-02"
+    },
+    {
+      "key": "GAME-402",
+      "summary": "Add a region fallback when queue times are long",
+      "description": "OCE players wait 4+ minutes at night.",
+      "labels": [
+        "matchmaking"
+      ],
+      "created": "2026-11-03"
+    },
+    {
+      "key": "GAME-403",
+      "summary": "Frame drops to 40 fps on Series S in the swamp level",
+      "description": "Foliage density in swamp_02 tanks the frame rate on Series S.",
+      "labels": [
+        "performance"
+      ],
+      "created": "2026-11-05"
+    },
+    {
+      "key": "GAME-404",
+      "summary": "Upgrade to UE 5.4 for Nanite foliage",
+      "description": "Env art wants 5.4 now for the foliage improvements; milestone M7 ends in January.",
+      "created": "2026-11-06"
+    },
+    {
+      "key": "GAME-405",
+      "summary": "Sell mystery crates in the shop for season 3",
+      "description": "Monetisation proposal: crates with a random cosmetic for 300 coins.",
+      "labels": [
+        "shop"
+      ],
+      "created": "2026-11-07"
+    },
+    {
+      "key": "GAME-406",
+      "summary": "Hard-coded German text in the inventory widget",
+      "description": "QA found \"Ausrüstung\" typed directly into WBP_Inventory.",
+      "labels": [
+        "localization"
+      ],
+      "created": "2026-11-08"
+    },
+    {
+      "key": "GAME-500",
+      "summary": "Falcon prototype",
+      "description": "Prototype for the new project.",
+      "created": "2026-10-10"
+    },
+    {
+      "key": "GAME-501",
+      "summary": "Grey-box the hub level",
+      "description": "Block out the hub with placeholder meshes for the first playtest.",
+      "created": "2026-10-20",
+      "parent": "GAME-500"
+    },
+    {
+      "key": "GAME-502",
+      "summary": "Implement lag compensation for melee hits",
+      "description": "Rewind hitboxes on the server for melee traces.",
+      "labels": [
+        "multiplayer"
+      ],
+      "created": "2026-07-01"
+    }
+  ],
+  "remoteLinks": {
+    "GAME-502": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/GAME/pages/{page:netcode}",
+        "application": "com.atlassian.confluence",
+        "relationship": "Wiki Page"
+      }
+    ]
+  },
+  "viewers": {
+    "core": {
+      "readablePages": "*"
+    },
+    "outsourcer": {
+      "readablePages": [
+        "eng-standards",
+        "netcode",
+        "liveops"
+      ]
+    }
+  },
+  "queries": [
+    {
+      "id": "q-rubberband",
+      "kind": "issue",
+      "viewer": "core",
+      "issue": "GAME-401",
+      "expect": {
+        "suggested": [
+          "netcode:rollback",
+          "netcode:tickrate"
+        ]
+      }
+    },
+    {
+      "id": "q-region",
+      "kind": "issue",
+      "viewer": "outsourcer",
+      "issue": "GAME-402",
+      "expect": {
+        "suggested": [
+          "netcode:matchmaking"
+        ]
+      }
+    },
+    {
+      "id": "q-seriess",
+      "kind": "issue",
+      "viewer": "core",
+      "issue": "GAME-403",
+      "expect": {
+        "suggested": [
+          "eng-standards:fps-target"
+        ]
+      }
+    },
+    {
+      "id": "q-ue54",
+      "kind": "issue",
+      "viewer": "core",
+      "issue": "GAME-404",
+      "expect": {
+        "suggested": [
+          "eng-standards:unreal"
+        ]
+      }
+    },
+    {
+      "id": "q-crates",
+      "kind": "issue",
+      "viewer": "core",
+      "issue": "GAME-405",
+      "expect": {
+        "suggested": [
+          "liveops:no-lootbox"
+        ]
+      }
+    },
+    {
+      "id": "q-hardcoded",
+      "kind": "issue",
+      "viewer": "outsourcer",
+      "issue": "GAME-406",
+      "expect": {
+        "suggested": [
+          "eng-standards:loc"
+        ]
+      }
+    },
+    {
+      "id": "q-hub-core",
+      "kind": "issue",
+      "viewer": "core",
+      "issue": "GAME-501",
+      "expect": {
+        "related": [
+          "falcon-pillars:falcon-platforms",
+          "falcon-pillars:falcon-engine"
+        ],
+        "suggested": []
+      }
+    },
+    {
+      "id": "q-hub-outsourcer",
+      "kind": "issue",
+      "viewer": "outsourcer",
+      "issue": "GAME-501",
+      "expect": {
+        "suggested": [],
+        "mustNotContain": [
+          "falcon-pillars"
+        ]
+      },
+      "mustNotLeak": {
+        "spaceNames": [
+          "Project Falcon (unannounced)"
+        ]
+      }
+    },
+    {
+      "id": "q-melee-linked",
+      "kind": "issue",
+      "viewer": "outsourcer",
+      "issue": "GAME-502",
+      "expect": {
+        "linked": [
+          "netcode:tickrate",
+          "netcode:rollback",
+          "netcode:matchmaking"
+        ],
+        "suggested": []
+      }
+    },
+    {
+      "id": "f-lootbox",
+      "kind": "find",
+      "viewer": "outsourcer",
+      "topic": "loot box policy",
+      "expect": {
+        "found": [
+          "liveops:no-lootbox"
+        ]
+      }
+    },
+    {
+      "id": "f-tick",
+      "kind": "find",
+      "viewer": "core",
+      "topic": "server tick rate",
+      "expect": {
+        "found": [
+          "netcode:tickrate"
+        ]
+      }
+    },
+    {
+      "id": "f-vcs",
+      "kind": "find",
+      "viewer": "core",
+      "topic": "version control for art assets",
+      "expect": {
+        "found": [
+          "eng-standards:perforce"
+        ]
+      }
+    },
+    {
+      "id": "f-bp",
+      "kind": "find",
+      "viewer": "core",
+      "topic": "battle pass rewards",
+      "expect": {
+        "found": [
+          "liveops:season-length"
+        ]
+      }
+    },
+    {
+      "id": "f-falcon-hidden",
+      "kind": "find",
+      "viewer": "outsourcer",
+      "topic": "which platforms does Falcon launch on",
+      "expect": {
+        "found": [],
+        "mustNotContain": [
+          "falcon-pillars"
+        ]
+      },
+      "mustNotLeak": {
+        "spaceNames": [
+          "Project Falcon (unannounced)"
+        ]
+      }
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import type { ResolverApi } from '../contracts/resolverApi';
 import type { QueryService } from '../contracts/services';
 import { LIMITS } from '../config/limits';
 import { isNeedsAuthError, toResolverError } from '../lib/errorResult';
+import { createInstallCache } from '../lib/installCache';
 import { log } from '../lib/log';
 import { validateEmptyPayload, validateIssueKey } from '../lib/validate';
 import { createCorpusProvider } from '../services/corpus';
@@ -24,7 +25,7 @@ interface InvokeArgs {
  * build the real service (platform adapters) becomes a plain error result instead of a crash.
  */
 export function createIssueResolver(
-  getService: () => Pick<QueryService, 'decisionsForIssue'> | Promise<Pick<QueryService, 'decisionsForIssue'>>,
+  getService: (context?: unknown) => Pick<QueryService, 'decisionsForIssue'> | Promise<Pick<QueryService, 'decisionsForIssue'>>,
   nowMs: () => number = Date.now,
 ) {
   const resolver = new Resolver();
@@ -39,7 +40,7 @@ export function createIssueResolver(
       if (typeof accountId !== 'string' || accountId.length === 0) {
         throw new AppError('FORBIDDEN', 'Could not identify the signed-in user.', false);
       }
-      const service = await getService();
+      const service = await getService(context); // the context names the installation, so caches are never shared
       const result = await service.decisionsForIssue(
         { accountId, surface: 'jira-resolver', deadlineAt: t0 + LIMITS.resolverDeadlineMs },
         issueKey,
@@ -76,14 +77,5 @@ async function buildService(): Promise<QueryService> {
   });
 }
 
-let built: Promise<QueryService> | undefined;
-
-function realService(): Promise<QueryService> {
-  built ??= buildService().catch((e: unknown) => {
-    built = undefined; // let a later invocation try again
-    throw e;
-  });
-  return built;
-}
-
-export const handler = createIssueResolver(realService);
+// One service (and corpus cache) per installation, not per function instance.
+export const handler = createIssueResolver(createInstallCache(buildService));

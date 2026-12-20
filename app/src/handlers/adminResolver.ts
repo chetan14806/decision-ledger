@@ -11,6 +11,7 @@ import type { ScanService } from '../contracts/services';
 import type { AdminStatus } from '../contracts/types';
 import { toResolverError } from '../lib/errorResult';
 import { withTimeout } from '../lib/deadline';
+import { createInstallCache } from '../lib/installCache';
 import { log } from '../lib/log';
 import { validateCreateSample, validateEmptyPayload } from '../lib/validate';
 import { RECONCILE_KEY, createIndexingServices, type ReconcileState } from '../services/reconcile';
@@ -127,14 +128,14 @@ export async function readAdminStatus(deps: AdminDeps): Promise<AdminStatus> {
 }
 
 /** Builds the resolver around a deps provider, so a failure to build the real adapters becomes a plain error result. */
-export function createAdminResolver(getDeps: () => AdminDeps | Promise<AdminDeps>, checkAdmin: AdminCheck) {
+export function createAdminResolver(getDeps: (context?: unknown) => AdminDeps | Promise<AdminDeps>, checkAdmin: AdminCheck) {
   const resolver = new Resolver();
 
-  resolver.define('getAdminStatus', async ({ payload }: { payload: unknown }): Promise<Out<'getAdminStatus'>> =>
+  resolver.define('getAdminStatus', async ({ payload, context }: { payload: unknown; context?: unknown }): Promise<Out<'getAdminStatus'>> =>
     asAdmin(checkAdmin, async () => {
       try {
         validateEmptyPayload(payload);
-        return await readAdminStatus(await getDeps());
+        return await readAdminStatus(await getDeps(context));
       } catch (e) {
         return toResolverError(e);
       }
@@ -142,11 +143,11 @@ export function createAdminResolver(getDeps: () => AdminDeps | Promise<AdminDeps
   );
 
   // Rescan: the scan service applies the staleness rule (a running scan with a fresh heartbeat is left alone).
-  resolver.define('rescan', async ({ payload }: { payload: unknown }): Promise<Out<'rescan'>> =>
+  resolver.define('rescan', async ({ payload, context }: { payload: unknown; context?: unknown }): Promise<Out<'rescan'>> =>
     asAdmin(checkAdmin, async () => {
       try {
         validateEmptyPayload(payload);
-        const r = await (await getDeps()).scan.start('manual');
+        const r = await (await getDeps(context)).scan.start('manual');
         return r.reason ? { started: r.started, reason: r.reason } : { started: r.started };
       } catch (e) {
         return toResolverError(e);
@@ -154,22 +155,22 @@ export function createAdminResolver(getDeps: () => AdminDeps | Promise<AdminDeps
     }),
   );
 
-  resolver.define('listSampleTargets', async ({ payload }: { payload: unknown }): Promise<Out<'listSampleTargets'>> =>
+  resolver.define('listSampleTargets', async ({ payload, context }: { payload: unknown; context?: unknown }): Promise<Out<'listSampleTargets'>> =>
     asAdmin(checkAdmin, async () => {
       try {
         validateEmptyPayload(payload);
-        return await (await getDeps()).sample.targets();
+        return await (await getDeps(context)).sample.targets();
       } catch (e) {
         return toResolverError(e);
       }
     }),
   );
 
-  resolver.define('createSampleData', async ({ payload }: { payload: unknown }): Promise<Out<'createSampleData'>> =>
+  resolver.define('createSampleData', async ({ payload, context }: { payload: unknown; context?: unknown }): Promise<Out<'createSampleData'>> =>
     asAdmin(checkAdmin, async () => {
       try {
         const input = validateCreateSample(payload);
-        return await (await getDeps()).sample.create(input);
+        return await (await getDeps(context)).sample.create(input);
       } catch (e) {
         log('sample_error', { code: (e as { code?: string }).code ?? 'INTERNAL' });
         return toResolverError(e);
@@ -197,14 +198,5 @@ async function buildDeps(): Promise<AdminDeps> {
   return { scan, store: p.store, jira: p.jira, sample };
 }
 
-let built: Promise<AdminDeps> | undefined;
-
-function realDeps(): Promise<AdminDeps> {
-  built ??= buildDeps().catch((e: unknown) => {
-    built = undefined; // let a later invocation try again
-    throw e;
-  });
-  return built;
-}
-
-export const handler = createAdminResolver(realDeps, realAdminCheck);
+// Keyed by installation like the other resolvers, so wired adapters are never shared between sites.
+export const handler = createAdminResolver(createInstallCache(buildDeps), realAdminCheck);

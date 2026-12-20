@@ -1,7 +1,7 @@
 # Status
 
 **Updated:** 19 Dec 2026 (IST)
-**Phase:** 5 Build. Plan A confirmed by the owner on 19 Dec (spikes: `docs/03-spikes.md`). WP0 foundation in progress; then wave 1 (WP1–WP5). **About 1.5 days behind plan.** Full history: `docs/project-log.md`.
+**Phase:** 8 Submission prep (20 Dec). Production deployed and installed on one-atlas-zlrr; holdout run (0 leaks); no personal data stored. Code public at https://github.com/chetan14806/decision-ledger. Next: sharing link, clean-site install test, judge round 2 (21 Dec), video, submit by 22 Dec 20:00 IST. Full history: `docs/project-log.md`.
 **Deadline:** 22 Dec 2026 12:00 PT = **23 Dec 2026 01:30 IST**. Our target: submitted by 22 Dec 20:00 IST. About 3.5 days left.
 
 ## Compressed plan (re-planned 19 Dec)
@@ -39,7 +39,7 @@
 - Decided: Software Teams + Best Agents; all 12 review decisions accepted (17 Dec)
 
 ## Next
-- Code-complete offline (1041 tests + eval). Next: owner `forge login`, lint, merge Rovo YAML, deploy to development (owner OK), live checks.
+- **Live on development (4.4.0), verified 19 Dec:** scan (568 pages), sample data, Jira panel (Linked/Related/Suggested), Register (list + search), admin page + admin check, two-account privacy test PASSED (no consent prompt needed), Rovo "Check for conflicts" answers correctly. Judge round 1 done + fixed. Next: production deploy, clean-site install test, holdout, README/testing steps, final judge, video, submit.
 
 ## If we finish early (owner asked, 16 Dec)
 Bring back the compacted steps, before the deadline only (after it: submission locked, production app frozen until judging ends):

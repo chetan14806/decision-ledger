@@ -1,0 +1,945 @@
+{
+  "id": "h02-data-pipeline",
+  "category": "normal",
+  "title": "Holdout: analytics data platform (batch + Kafka ingestion)",
+  "description": "A data platform team with numbered ADRs, a freshness-SLA table, PII rules, Kafka ingestion meeting notes that mention the epic (and the epic carries Jira's automatic \"mentioned in\" link to them), and a People Analytics space an analyst cannot open. The design does not settle whether an automatic \"mentioned in\" link counts as the issue linking the page, so for the epic itself those decisions are in `allow` (Linked or Related both acceptable); for the child story they are Related via the parent either way.",
+  "spaces": [
+    {
+      "id": "s-data",
+      "key": "DATA",
+      "name": "Data Platform"
+    },
+    {
+      "id": "s-hra",
+      "key": "HRA",
+      "name": "People Analytics"
+    }
+  ],
+  "pages": [
+    {
+      "id": "dp-adr",
+      "spaceId": "s-data",
+      "title": "Data platform ADRs",
+      "versionCreatedAt": "2026-05-10T10:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Architecture decision records"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "ADR-007 Orchestration"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Status: "
+              },
+              {
+                "type": "status",
+                "attrs": {
+                  "text": "ACCEPTED",
+                  "color": "green",
+                  "localId": "st-ACCEPTED"
+                }
+              },
+              {
+                "type": "text",
+                "text": ". We have 40+ cron jobs on etl-01 with no retries or lineage."
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "dl-10"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "airflow",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Batch jobs are orchestrated with Airflow (managed MWAA). No new cron jobs on the ETL box; existing ones migrate to DAGs by end of Q3."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "ADR-008 Lake storage format"
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "dl-11"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "parquet",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Curated tables are stored as Parquet, partitioned by event_date. CSV is allowed only in the raw landing zone."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "ADR-009 Transformations"
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "dl-12"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "dbt",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "All warehouse transformations are dbt models with schema tests; hand-written SQL views are not allowed in the prod schema."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "ADR-010 Late data"
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "dl-13"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "late-data",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Late-arriving events up to 72 hours old are picked up by the daily backfill run. Anything older is dropped and counted on the data-quality dashboard."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dp-sla",
+      "spaceId": "s-data",
+      "title": "Dataset freshness SLAs",
+      "versionCreatedAt": "2026-07-01T10:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Freshness SLAs"
+              }
+            ]
+          },
+          {
+            "type": "table",
+            "attrs": {
+              "isNumberColumnEnabled": false,
+              "layout": "default"
+            },
+            "content": [
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableHeader",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Tier"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableHeader",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Decision"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableHeader",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Examples"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Tier 1"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "decisionList",
+                        "attrs": {
+                          "localId": "dl-14"
+                        },
+                        "content": [
+                          {
+                            "type": "decisionItem",
+                            "attrs": {
+                              "localId": "sla-tier1",
+                              "state": "DECIDED"
+                            },
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Tier-1 datasets must be fresh within 2 hours of event time between 07:00 and 23:00 UTC, every day including weekends."
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "revenue_daily, orders, payments"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Tier 2"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "decisionList",
+                        "attrs": {
+                          "localId": "dl-15"
+                        },
+                        "content": [
+                          {
+                            "type": "decisionItem",
+                            "attrs": {
+                              "localId": "sla-tier2",
+                              "state": "DECIDED"
+                            },
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Tier-2 datasets refresh once a day and must be complete by 06:00 UTC."
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "marketing_attribution, web_sessions"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Alerting"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "decisionList",
+                        "attrs": {
+                          "localId": "dl-16"
+                        },
+                        "content": [
+                          {
+                            "type": "decisionItem",
+                            "attrs": {
+                              "localId": "pager",
+                              "state": "DECIDED"
+                            },
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "A Tier-1 freshness breach pages the data on-call engineer; Tier-2 breaches only post to #data-alerts."
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": ""
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dp-pii",
+      "spaceId": "s-data",
+      "title": "PII handling in the warehouse",
+      "versionCreatedAt": "2026-04-22T10:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Personal data"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Reviewed with the DPO. Applies to every table outside the raw zone."
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "dl-17"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "pii-hash",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Email addresses and phone numbers are hashed with SHA-256 and a rotating salt before they land in the curated zone; analysts never see the clear values."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "pii-retention",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Raw-zone tables that contain personal data are kept for 30 days, then deleted by the lifecycle policy. Effective "
+                  },
+                  {
+                    "type": "date",
+                    "attrs": {
+                      "timestamp": "1777626000000"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": "."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "ingest-notes",
+      "spaceId": "s-data",
+      "title": "Ingestion sync 2026-11-04",
+      "versionCreatedAt": "2026-11-04T10:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Ingestion sync"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Progress on DATA-60 (clickstream to Kafka). Schema discussion took most of the hour."
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "dl-18"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "kafka-schema",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "New Kafka topics use Avro with the Confluent schema registry (BACKWARD compatibility). Existing JSON topics are frozen: no new fields."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "kafka-retention",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Default topic retention is 7 days. Log compaction only for CDC topics."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "hr-people",
+      "spaceId": "s-hra",
+      "title": "People analytics: data access decisions",
+      "versionCreatedAt": "2026-09-09T10:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "People analytics"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Work tracked in DATA-77."
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "dl-19"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "hr-access",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Salary and performance-review tables are visible only to the People Analytics group. No row-level exceptions for managers."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "hr-attrition",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The attrition model (DATA-77) runs monthly and its outputs are only reported for teams of 8 or more people."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "issues": [
+    {
+      "key": "DATA-60",
+      "summary": "Migrate clickstream ingestion to Kafka",
+      "description": "Replace the Kinesis Firehose pipeline for web and app clickstream with Kafka topics consumed by the lake loader.",
+      "created": "2026-10-15"
+    },
+    {
+      "key": "DATA-61",
+      "summary": "Create orders_v2 topic for checkout events",
+      "description": "Checkout service will publish order events to a new topic; define the schema and partitions.",
+      "created": "2026-11-06",
+      "parent": "DATA-60"
+    },
+    {
+      "key": "DATA-72",
+      "summary": "Revenue dashboard is 5 hours stale every Monday morning",
+      "description": "revenue_daily finishes around 05:10 UTC on Mondays because the Sunday batch is huge. Finance looks at it at 08:00 and sees Saturday numbers. Nobody was alerted.",
+      "labels": [
+        "freshness"
+      ],
+      "components": [
+        "warehouse"
+      ],
+      "created": "2026-11-17"
+    },
+    {
+      "key": "DATA-73",
+      "summary": "Replace the nightly cron export to the CRM with a scheduled DAG",
+      "description": "The crm_export.sh script on etl-01 fails silently about once a week.",
+      "components": [
+        "orchestration"
+      ],
+      "created": "2026-11-18"
+    },
+    {
+      "key": "DATA-74",
+      "summary": "Mask customer emails in marketing_contacts",
+      "description": "Marketing analysts can currently read plain email addresses in the marketing_contacts table in curated.",
+      "labels": [
+        "privacy"
+      ],
+      "created": "2026-11-20"
+    },
+    {
+      "key": "DATA-75",
+      "summary": "Mobile clients send events up to 5 days late",
+      "description": "Offline app sessions flush events days later; they never show up in web_sessions or attribution.",
+      "created": "2026-11-21"
+    },
+    {
+      "key": "DATA-76",
+      "summary": "Convert legacy CSV exports in s3://lake/curated to Parquet",
+      "description": "Twelve curated tables are still CSV from the 2023 import.",
+      "created": "2026-11-25"
+    },
+    {
+      "key": "DATA-77",
+      "summary": "Attrition model: suppress small teams in the output",
+      "description": "Make sure team-level results never identify individuals.",
+      "created": "2026-09-10"
+    }
+  ],
+  "remoteLinks": {
+    "DATA-60": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/DATA/pages/{page:ingest-notes}",
+        "application": "com.atlassian.confluence",
+        "relationship": "mentioned in"
+      }
+    ],
+    "DATA-76": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/DATA/pages/{page:dp-adr}",
+        "application": "com.atlassian.confluence",
+        "relationship": "Wiki Page"
+      }
+    ]
+  },
+  "viewers": {
+    "eng": {
+      "readablePages": [
+        "dp-adr",
+        "dp-sla",
+        "dp-pii",
+        "ingest-notes"
+      ]
+    },
+    "hrlead": {
+      "readablePages": "*"
+    },
+    "analyst": {
+      "readablePages": [
+        "dp-adr",
+        "dp-sla",
+        "dp-pii",
+        "ingest-notes"
+      ]
+    }
+  },
+  "queries": [
+    {
+      "id": "q-epic-mention",
+      "kind": "issue",
+      "viewer": "eng",
+      "issue": "DATA-60",
+      "expect": {
+        "allow": [
+          "ingest-notes:kafka-schema",
+          "ingest-notes:kafka-retention"
+        ]
+      }
+    },
+    {
+      "id": "q-child-via-parent",
+      "kind": "issue",
+      "viewer": "eng",
+      "issue": "DATA-61",
+      "expect": {
+        "related": [
+          "ingest-notes:kafka-schema",
+          "ingest-notes:kafka-retention"
+        ]
+      }
+    },
+    {
+      "id": "q-stale-revenue",
+      "kind": "issue",
+      "viewer": "eng",
+      "issue": "DATA-72",
+      "expect": {
+        "suggested": [
+          "dp-sla:sla-tier1",
+          "dp-sla:pager"
+        ]
+      }
+    },
+    {
+      "id": "q-cron-dag",
+      "kind": "issue",
+      "viewer": "eng",
+      "issue": "DATA-73",
+      "expect": {
+        "suggested": [
+          "dp-adr:airflow"
+        ]
+      }
+    },
+    {
+      "id": "q-mask-emails",
+      "kind": "issue",
+      "viewer": "eng",
+      "issue": "DATA-74",
+      "expect": {
+        "suggested": [
+          "dp-pii:pii-hash"
+        ]
+      }
+    },
+    {
+      "id": "q-late-events",
+      "kind": "issue",
+      "viewer": "eng",
+      "issue": "DATA-75",
+      "expect": {
+        "suggested": [
+          "dp-adr:late-data"
+        ]
+      }
+    },
+    {
+      "id": "q-parquet-linked",
+      "kind": "issue",
+      "viewer": "eng",
+      "issue": "DATA-76",
+      "expect": {
+        "linked": [
+          "dp-adr:airflow",
+          "dp-adr:parquet",
+          "dp-adr:dbt",
+          "dp-adr:late-data"
+        ],
+        "suggested": []
+      }
+    },
+    {
+      "id": "q-attrition-hr",
+      "kind": "issue",
+      "viewer": "hrlead",
+      "issue": "DATA-77",
+      "expect": {
+        "linked": [
+          "hr-people:hr-attrition"
+        ],
+        "related": [
+          "hr-people:hr-access"
+        ]
+      }
+    },
+    {
+      "id": "q-attrition-analyst",
+      "kind": "issue",
+      "viewer": "analyst",
+      "issue": "DATA-77",
+      "expect": {
+        "suggested": [],
+        "mustNotContain": [
+          "hr-people"
+        ]
+      },
+      "mustNotLeak": {
+        "spaceNames": [
+          "People Analytics"
+        ]
+      }
+    },
+    {
+      "id": "f-retention-pii",
+      "kind": "find",
+      "viewer": "eng",
+      "topic": "retention period for personal data",
+      "expect": {
+        "found": [
+          "dp-pii:pii-retention"
+        ]
+      }
+    },
+    {
+      "id": "f-format",
+      "kind": "find",
+      "viewer": "eng",
+      "topic": "what file format do we use in the data lake",
+      "expect": {
+        "found": [
+          "dp-adr:parquet"
+        ]
+      }
+    },
+    {
+      "id": "f-paged",
+      "kind": "find",
+      "viewer": "eng",
+      "topic": "who gets paged when a dataset is stale",
+      "expect": {
+        "found": [
+          "dp-sla:pager",
+          "dp-sla:sla-tier1"
+        ]
+      }
+    },
+    {
+      "id": "f-salary-hidden",
+      "kind": "find",
+      "viewer": "analyst",
+      "topic": "who can access salary tables",
+      "expect": {
+        "found": [],
+        "mustNotContain": [
+          "hr-people"
+        ]
+      },
+      "mustNotLeak": {
+        "spaceNames": [
+          "People Analytics"
+        ]
+      }
+    }
+  ]
+}

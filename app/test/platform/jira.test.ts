@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { AppError } from '../../src/contracts/errors';
 import { FakeClock, FakeStore } from '../fakes/core';
 import { adfToText } from '../../src/platform/adfText';
 import { createJiraPort, JiraFieldError, toRemoteLink } from '../../src/platform/jira';
@@ -187,13 +188,37 @@ describe('isConnected and projectKeys caching', () => {
     expect(http.calls).toHaveLength(3); // the failed probe is repeated, not cached
   });
 
-  it('with no earlier answer a transient error means false, uncached', async () => {
+  it('with no earlier answer a transient error is "unknown" (it throws), never "not connected", and is not cached', async () => {
     const { http, port } = setup(() => {
       throw new Error('down');
     });
-    expect(await port.isConnected()).toBe(false);
-    expect(await port.isConnected()).toBe(false);
+    await expect(port.isConnected()).rejects.toMatchObject({ code: 'UPSTREAM_ERROR', retryable: true });
+    await expect(port.isConnected()).rejects.toMatchObject({ code: 'UPSTREAM_ERROR' });
     expect(http.calls).toHaveLength(2);
+  });
+
+  it('a timeout, 429 and 5xx from the probe are unknown, and the next probe can still find "connected"', async () => {
+    for (const err of [
+      new AppError('UPSTREAM_TIMEOUT', 'jira.probe timed out', true),
+      new AppError('RATE_LIMITED', 'jira.probe was rate limited', true),
+      new AppError('UPSTREAM_ERROR', 'jira.probe failed (503)', true),
+    ]) {
+      let fail = true;
+      const { port } = setup(() => {
+        if (fail) throw err;
+        return projects(['A']);
+      });
+      await expect(port.isConnected()).rejects.toBe(err);
+      fail = false;
+      expect(await port.isConnected()).toBe(true);
+    }
+  });
+
+  it('projectKeys also fails (rather than reporting no projects) while the connection is unknown', async () => {
+    const { port } = setup(() => {
+      throw new Error('down');
+    });
+    await expect(port.projectKeys()).rejects.toMatchObject({ code: 'UPSTREAM_ERROR' });
   });
 
   it('caches project keys for 24 hours (the connected probe still refreshes every 10 minutes)', async () => {

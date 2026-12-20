@@ -29,8 +29,9 @@ describe('Indexer.indexPage', () => {
     const recs = await store.decisions.byPage('10');
     expect(recs.map((x) => x.id)).toEqual(['10:a', '10:b']);
     expect(recs[0]).toMatchObject({
-      sectionPath: 'Arch > Cache', issueKeys: 'DL-1', pageKeys: 'DL-2', pageAuthorId: 'u1', dateSource: 'page', pageVersion: 1,
+      sectionPath: 'Arch > Cache', issueKeys: 'DL-1', pageKeys: 'DL-2', dateSource: 'page', pageVersion: 1,
     });
+    expect(recs[0]?.pageAuthorId).toBeUndefined(); // no personal data at rest
     expect(recs[1]?.issueKeys).toBeUndefined(); // optional strings are omitted, never ''
     expect(recs[1]?.sectionPath).toBeUndefined();
     expect(recs[1]?.pageKeys).toBe('DL-1,DL-2');

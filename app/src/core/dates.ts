@@ -45,13 +45,17 @@ export interface DecidedAtInput {
 /**
  * When was this decision made? Two tiers (decision 2):
  * 1. 'inline-date': the earliest date written in the decision itself. Exact, and wins over everything.
+ *    A date in the future (later than `nowSec`) is a deadline or target ("migrate by 2027-03-01"), not the day
+ *    the decision was made, so it is ignored and the next tier applies.
  * 2. 'page': the page version date at which the decision was FIRST indexed. An earlier 'page' date is kept
  *    on later edits (a later edit must not make an old decision look new). If an earlier 'inline-date' was
  *    removed by the author, the decision falls back to the current page version date.
- * `nowSec` is only the last resort when the page date cannot be parsed.
+ * `nowSec` also bounds inline dates (above) and is the last resort when the page date cannot be parsed.
  */
 export function resolveDecidedAt(input: DecidedAtInput, nowSec: number): { decidedAt: number; dateSource: DateSource } {
-  const inline = input.inlineDates.map(isoDateToEpochSec).filter((s): s is number => s !== undefined);
+  const inline = input.inlineDates
+    .map(isoDateToEpochSec)
+    .filter((s): s is number => s !== undefined && s <= nowSec);
   if (inline.length > 0) return { decidedAt: Math.min(...inline), dateSource: 'inline-date' };
   const prev = input.previous;
   if (prev && prev.dateSource === 'page' && Number.isFinite(prev.decidedAt)) {

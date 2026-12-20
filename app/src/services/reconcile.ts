@@ -57,8 +57,12 @@ export class Reconciler {
     const { store, clock } = this.deps;
     const nowMs = clock.nowMs();
 
+    // The scan state as it was before this run may start a new scan (read here so a seed is never taken from it).
+    let finishedScanStartMs: number | undefined;
+
     await this.step('scan_check', async () => {
       const s = await store.kv.get<ScanState>(SCAN_STATE_KEY);
+      if (s && s.state === 'done' && s.startedAt > 0) finishedScanStartMs = s.startedAt;
       const stalled = s && s.state === 'running' && nowMs - s.heartbeatAt > SCAN_RESUME_AFTER_MIN * 60_000;
       if (!s || stalled) {
         const r = await this.deps.scan.start(s ? 'resume' : 'install');
@@ -67,10 +71,16 @@ export class Reconciler {
     });
 
     const prev = await store.kv.get<ReconcileState>(RECONCILE_KEY).catch(() => undefined);
-    let watermarkMs = prev?.watermarkMs ?? 0;
+    // The first reconcile after a completed scan has no watermark. Everything modified before that scan started was
+    // indexed by it, so the scan's start time is the watermark. Without this the first run lists up to 250 pages
+    // with no cutoff, looks "capped" on a bigger site, and restarts a full scan for nothing (design f6).
+    // Pages changed since then are still listed (plus the one-hour overlap), so genuinely missed pages are caught.
+    const seedMs = prev?.watermarkMs === undefined ? finishedScanStartMs : undefined;
+    const startMs = prev?.watermarkMs ?? seedMs;
+    let watermarkMs = startMs ?? 0;
 
     await this.step('recent_pages', async () => {
-      const r = await this.queueRecentPages(prev?.watermarkMs);
+      const r = await this.queueRecentPages(startMs);
       result.queued = r.queued;
       result.capped = r.capped;
       if (r.newest > watermarkMs) watermarkMs = r.newest;

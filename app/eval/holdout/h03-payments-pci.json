@@ -1,0 +1,827 @@
+{
+  "id": "h03-payments-pci",
+  "category": "adversarial",
+  "title": "Holdout: payments and PCI compliance",
+  "description": "A payments team. Current architecture page, a superseded 2024 page with near-duplicate and contradicting decisions, fraud rules, a chargeback runbook, and a Compliance space (PCI scope) that support staff cannot open. Hard cases: negation (\"do not retry declines\"), near-duplicate superseded decisions, abbreviations (3DS, SCA, PAN). Labelling choice: superseded decisions on the same subject count as relevant (an engineer wants to know the old rule existed).",
+  "spaces": [
+    {
+      "id": "s-pay",
+      "key": "PAY",
+      "name": "Payments"
+    },
+    {
+      "id": "s-comp",
+      "key": "COMP",
+      "name": "Compliance"
+    }
+  ],
+  "pages": [
+    {
+      "id": "pay-arch",
+      "spaceId": "s-pay",
+      "title": "Payments architecture (current)",
+      "versionCreatedAt": "2026-03-02T10:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Payments architecture"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Supersedes the 2024 page. Questions: #payments-eng."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Card data"
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "dl-20"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "tokenize",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Card numbers never touch our servers: the client tokenizes with the PSP hosted fields, and we store only the PSP token, brand and last4."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "API"
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "dl-21"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "idempotency",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Every charge and refund request must carry an Idempotency-Key header. Keys are kept for 24 hours; a replay returns the original response instead of charging again."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Captures"
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "dl-22"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "retry",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Failed captures are retried with exponential backoff, at most 3 attempts. Declines (hard or soft) are never retried automatically."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Ledger"
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "dl-23"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "ledger",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The ledger is append-only double-entry. Corrections are posted as new reversing entries, never as UPDATEs to existing rows."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pay-old",
+      "spaceId": "s-pay",
+      "title": "Payments architecture 2024 (superseded)",
+      "versionCreatedAt": "2024-03-05T10:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "panel",
+            "attrs": {
+              "panelType": "note"
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Superseded by \"Payments architecture (current)\". Kept for history."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "dl-24"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "retry-old",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Retry failed captures up to 5 times, every 10 minutes. ("
+                  },
+                  {
+                    "type": "date",
+                    "attrs": {
+                      "timestamp": "1709283600000"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": ")"
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "store-pan",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Store the encrypted PAN in the vault table so recurring billing can charge saved cards. ("
+                  },
+                  {
+                    "type": "date",
+                    "attrs": {
+                      "timestamp": "1707555600000"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": ")"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "comp-pci",
+      "spaceId": "s-comp",
+      "title": "PCI DSS 4.0 scope decisions",
+      "versionCreatedAt": "2026-06-30T10:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "PCI DSS 4.0"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Remediation work is tracked in PAY-220."
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "dl-25"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "scope",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The checkout service and the token vault are in CDE scope. The support tool is out of scope and must never display more than last4."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "mfa",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "MFA is required for all administrative access to CDE systems, including break-glass accounts."
+                  }
+                ]
+              },
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "logs",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Payment logs must never contain full PAN or CVV; scrubbing in the shared logger is mandatory (PAY-220)."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "fraud",
+      "spaceId": "s-pay",
+      "title": "Fraud rules",
+      "versionCreatedAt": "2026-08-12T10:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Fraud rules"
+              }
+            ]
+          },
+          {
+            "type": "table",
+            "attrs": {
+              "isNumberColumnEnabled": false,
+              "layout": "default"
+            },
+            "content": [
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableHeader",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Rule"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableHeader",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Decision"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "SCA"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "decisionList",
+                        "attrs": {
+                          "localId": "dl-26"
+                        },
+                        "content": [
+                          {
+                            "type": "decisionItem",
+                            "attrs": {
+                              "localId": "3ds",
+                              "state": "DECIDED"
+                            },
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Require 3-D Secure for EEA cards on transactions above €30 (PSD2 SCA). Exemptions only through the PSP's transaction risk analysis."
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Velocity"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "decisionList",
+                        "attrs": {
+                          "localId": "dl-27"
+                        },
+                        "content": [
+                          {
+                            "type": "decisionItem",
+                            "attrs": {
+                              "localId": "velocity",
+                              "state": "DECIDED"
+                            },
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Block a card for 24 h after 5 failed authorisations within 10 minutes."
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "disputes",
+      "spaceId": "s-pay",
+      "title": "Chargeback runbook",
+      "versionCreatedAt": "2026-02-14T10:00:00.000Z",
+      "adf": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Chargebacks"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Step-by-step guide for support and finance."
+              }
+            ]
+          },
+          {
+            "type": "decisionList",
+            "attrs": {
+              "localId": "dl-28"
+            },
+            "content": [
+              {
+                "type": "decisionItem",
+                "attrs": {
+                  "localId": "chargeback-window",
+                  "state": "DECIDED"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "We respond to every chargeback within 7 calendar days of the notification. The support lead assembles the evidence package."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "issues": [
+    {
+      "key": "PAY-200",
+      "summary": "Recurring billing v2",
+      "description": "Monthly and annual subscriptions charged automatically on saved cards.",
+      "created": "2026-09-01"
+    },
+    {
+      "key": "PAY-201",
+      "summary": "Charge saved cards for monthly subscriptions",
+      "description": "Nightly job charges active subscriptions using the stored payment method.",
+      "created": "2026-09-03",
+      "parent": "PAY-200"
+    },
+    {
+      "key": "PAY-210",
+      "summary": "Customers charged twice when the mobile app retries after a timeout",
+      "description": "The app retries POST /charges after a 30 s client timeout; the first request had actually succeeded. 41 double charges last week.",
+      "labels": [
+        "incident"
+      ],
+      "created": "2026-11-10"
+    },
+    {
+      "key": "PAY-211",
+      "summary": "Increase capture retry attempts to 5",
+      "description": "Ops wants failed captures retried 5 times because the acquirer is flaky in the mornings.",
+      "created": "2026-11-12"
+    },
+    {
+      "key": "PAY-220",
+      "summary": "Scrub card numbers from checkout-service logs",
+      "description": "A log sample from checkout-service contained a full card number in a debug line.",
+      "labels": [
+        "pci"
+      ],
+      "created": "2026-07-02"
+    },
+    {
+      "key": "PAY-230",
+      "summary": "Stop auto-retrying soft declines",
+      "description": "We see the same card attempted 3 times after \"insufficient funds\". The issuer flagged us.",
+      "created": "2026-11-15"
+    },
+    {
+      "key": "PAY-240",
+      "summary": "SCA exemption for low-value EU transactions",
+      "description": "Product wants frictionless checkout for baskets under €50 in Germany and France.",
+      "created": "2026-11-16"
+    },
+    {
+      "key": "PAY-250",
+      "summary": "Card testing attack: thousands of $1 authorisations",
+      "description": "Bots hit the donation form with stolen cards; most authorisations fail.",
+      "labels": [
+        "fraud"
+      ],
+      "created": "2026-11-18"
+    },
+    {
+      "key": "PAY-260",
+      "summary": "Fix ledger balance after partial refunds",
+      "description": "A partial refund edited the original ledger row amount instead of posting a new entry, so the daily balance check fails.",
+      "created": "2026-11-19"
+    }
+  ],
+  "remoteLinks": {
+    "PAY-201": [
+      {
+        "url": "https://example.atlassian.net/wiki/spaces/PAY/pages/{page:pay-arch}",
+        "application": "com.atlassian.confluence",
+        "relationship": "Wiki Page"
+      }
+    ]
+  },
+  "viewers": {
+    "secops": {
+      "readablePages": "*"
+    },
+    "support": {
+      "readablePages": [
+        "pay-arch",
+        "pay-old",
+        "fraud",
+        "disputes"
+      ]
+    }
+  },
+  "queries": [
+    {
+      "id": "q-recurring-linked",
+      "kind": "issue",
+      "viewer": "secops",
+      "issue": "PAY-201",
+      "expect": {
+        "linked": [
+          "pay-arch:tokenize",
+          "pay-arch:idempotency",
+          "pay-arch:retry",
+          "pay-arch:ledger"
+        ],
+        "suggested": [
+          "pay-old:store-pan"
+        ]
+      }
+    },
+    {
+      "id": "q-double-charge",
+      "kind": "issue",
+      "viewer": "secops",
+      "issue": "PAY-210",
+      "expect": {
+        "suggested": [
+          "pay-arch:idempotency",
+          "pay-arch:retry"
+        ]
+      }
+    },
+    {
+      "id": "q-retry-5",
+      "kind": "issue",
+      "viewer": "secops",
+      "issue": "PAY-211",
+      "expect": {
+        "suggested": [
+          "pay-arch:retry",
+          "pay-old:retry-old"
+        ]
+      }
+    },
+    {
+      "id": "q-logs-secops",
+      "kind": "issue",
+      "viewer": "secops",
+      "issue": "PAY-220",
+      "expect": {
+        "linked": [
+          "comp-pci:logs"
+        ],
+        "related": [
+          "comp-pci:scope",
+          "comp-pci:mfa"
+        ],
+        "suggested": [
+          "pay-arch:tokenize"
+        ]
+      }
+    },
+    {
+      "id": "q-logs-support",
+      "kind": "issue",
+      "viewer": "support",
+      "issue": "PAY-220",
+      "expect": {
+        "suggested": [
+          "pay-arch:tokenize"
+        ],
+        "mustNotContain": [
+          "comp-pci"
+        ]
+      },
+      "mustNotLeak": {
+        "spaceNames": [
+          "Compliance"
+        ]
+      }
+    },
+    {
+      "id": "q-soft-declines",
+      "kind": "issue",
+      "viewer": "secops",
+      "issue": "PAY-230",
+      "expect": {
+        "suggested": [
+          "pay-arch:retry"
+        ]
+      }
+    },
+    {
+      "id": "q-sca",
+      "kind": "issue",
+      "viewer": "secops",
+      "issue": "PAY-240",
+      "expect": {
+        "suggested": [
+          "fraud:3ds"
+        ]
+      }
+    },
+    {
+      "id": "q-card-testing",
+      "kind": "issue",
+      "viewer": "support",
+      "issue": "PAY-250",
+      "expect": {
+        "suggested": [
+          "fraud:velocity"
+        ]
+      }
+    },
+    {
+      "id": "q-ledger",
+      "kind": "issue",
+      "viewer": "secops",
+      "issue": "PAY-260",
+      "expect": {
+        "suggested": [
+          "pay-arch:ledger"
+        ]
+      }
+    },
+    {
+      "id": "f-store-cards",
+      "kind": "find",
+      "viewer": "support",
+      "topic": "do we store card numbers",
+      "expect": {
+        "found": [
+          "pay-arch:tokenize",
+          "pay-old:store-pan"
+        ]
+      }
+    },
+    {
+      "id": "f-chargeback",
+      "kind": "find",
+      "viewer": "support",
+      "topic": "chargeback response deadline",
+      "expect": {
+        "found": [
+          "disputes:chargeback-window"
+        ]
+      }
+    },
+    {
+      "id": "f-3ds",
+      "kind": "find",
+      "viewer": "secops",
+      "topic": "when is 3DS required for EU cards",
+      "expect": {
+        "found": [
+          "fraud:3ds"
+        ]
+      }
+    },
+    {
+      "id": "f-mfa-hidden",
+      "kind": "find",
+      "viewer": "support",
+      "topic": "MFA for admin access to card systems",
+      "expect": {
+        "found": [],
+        "mustNotContain": [
+          "comp-pci"
+        ]
+      },
+      "mustNotLeak": {
+        "spaceNames": [
+          "Compliance"
+        ]
+      }
+    }
+  ]
+}

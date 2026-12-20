@@ -164,9 +164,13 @@ export function createJiraPort(deps: JiraDeps): JiraAdapter {
       const connected = r.status >= 200 && r.status < 300;
       await writeCache(CONNECTED_KEY, connected);
       return connected;
-    } catch {
+    } catch (e) {
       // Timeout, 429 or 5xx say nothing about whether Jira is connected: keep the last answer, cache nothing new.
-      return cached?.v ?? false;
+      if (cached) return cached.v;
+      // No earlier answer: the honest result is "unknown". Callers see a failure (never `false`), so a slow probe
+      // is not reported as "Jira is not connected". Only 401/403/404 above are a definite "no".
+      if (e instanceof AppError) throw e;
+      throw new AppError('UPSTREAM_ERROR', 'jira.probe failed', true);
     }
   }
 

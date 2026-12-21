@@ -1,6 +1,6 @@
 # Status
 
-**Updated:** 20 Dec 2026 (IST)
+**Updated:** 21 Dec 2026 (IST)
 **Phase:** 8 Submission prep. App finished, judged twice, fixed, deployed to production and installed on one-atlas-zlrr. Waiting on the owner's video and Devpost form. Full history: `docs/project-log.md`.
 **Deadline:** 22 Dec 2026 12:00 PT = **23 Dec 2026 01:30 IST**. Our target: submitted by **22 Dec 20:00 IST**. Manifest freeze: **22 Dec 12:00 IST**.
 
@@ -28,12 +28,10 @@
 - [ ] **22 Dec:** fill in the Devpost form. Text is in `docs/submission.md`. Start date: 16 Dec 2026. Also the Forge feedback, the AI tools answer, the survey and the eligibility checkboxes.
 - [ ] **22 Dec, by 20:00 IST:** submit.
 - [ ] Optional: install from the installation link on a second, clean Atlassian site.
-- [ ] Open since 17 Dec: add a payment method in Atlassian Administration → Billing (see Risks).
+- Decided 21 Dec: no payment method for now (owner). Revisit if Atlassian shows a billing banner.
 
 ## Claude's next checks
-- **21 Dec:** Developer Console logs, Last week, per environment.
-  - Production: its first daily `reconcile_done`.
-  - Development: one `scan_started` with trigger 'upgrade'.
+- Done 21 Dec: both daily reconciles ran and started the one-time 'upgrade' scan (production 20 Dec 09:10 UTC, development 21 Dec 05:19 UTC). Each finished 568 pages, 10 decisions, not capped. No 'fail' log lines in either environment in the last week.
 - **22 Dec, before 12:00 IST:** `npm view @forge/cli version`. If a newer CLI accepts `app.rovo`, add it to the manifest. The owner then runs lint and deploys.
 - After the video link arrives: add it to `docs/submission.md`.
 
@@ -56,7 +54,7 @@ The Forge CLI cannot save its login on this machine. The owner runs these in the
 After 23 Dec 01:30 IST, nothing changes in production until judging ends.
 
 ## Risks
-- **Billing:** the official Forge pricing FAQ says a payment method is needed to avoid service interruption. A 2 Dec forum report shows a banner with a deadline of 1 Jan 2027. No payment method is on file. If one is required, production could stop during judging (5 Jan to 3 Feb 2027).
+- **Billing:** the official Forge pricing FAQ says a payment method is needed to avoid service interruption. A 2 Dec forum report shows a banner with a deadline of 1 Jan 2027. No payment method is on file (owner's decision, 21 Dec). If one is required, production could stop during judging (5 Jan to 3 Feb 2027).
 - **app.rovo:** the docs say it is required for `rovo:mcp` and `rovo:skill` from 5 Jan 2027. The latest CLI (16.2.0) still rejects it. This blocks only new deploys after that date; the running app is not affected.
 - The app must keep working unattended on judges' own sites until 3 Feb 2027. It has no external servers.
 - Rovo may not be on every site. The panel, the register and the admin page work without it.

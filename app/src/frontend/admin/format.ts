@@ -69,6 +69,16 @@ export function sampleLabel(s: SampleState): { text: string; appearance: Appeara
   }
 }
 
+/** Why a sample-data picker would be empty, and what to do. A new Jira site starts with no project (seen on a clean-site install). */
+export function sampleTargetHints(t: { spaces: readonly unknown[]; projects: readonly unknown[] }): string[] {
+  const hints: string[] = [];
+  if (t.spaces.length === 0) hints.push('No Confluence space found. Create a space in Confluence, then click Check again.');
+  if (t.projects.length === 0) {
+    hints.push('No Jira project found. In Jira, create a project (any template, for example Scrum), then click Check again.');
+  }
+  return hints;
+}
+
 /** Steps for a site that has no Jira connection yet. The wording follows the judge testing steps (design l). */
 export const CONNECT_JIRA_STEPS: readonly string[] = [
   'Open the Decision Ledger installation link again and choose this same site.',

@@ -44,7 +44,7 @@ Each hard requirement from `docs/00-brief.md`, with its status and the evidence 
 
 | Criterion | Where it stands |
 |---|---|
-| Technological Implementation | Real logic over real product data: ADF extraction, event-driven index, permission gate as the viewer. 1,170 tests; offline eval 147/147; frozen holdout with 0 leaks. |
+| Technological Implementation | Real logic over real product data: ADF extraction, event-driven index, permission gate as the viewer. 1,429 tests (255 by an independent tester); offline eval 147/147; frozen holdout with 0 leaks. |
 | Design | UI Kit throughout, with empty states, notices, errors and an admin page. Judge round 2 scored code quality 8/10. |
 | Potential Impact | Persona and pain are in the video (scenes 1 and 2) and the README opening. |
 | Innovation | Decisions as first-class context in the work item, with exact quotes and a permission-proven "why". Not a summarizer. |

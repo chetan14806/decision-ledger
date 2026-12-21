@@ -31,8 +31,8 @@ A decision is only shown to someone who can open its Confluence page. Every requ
 **Time needed: about 5 minutes. No configuration.**
 
 1. **Install** from the installation link on the Devpost page into a site that has **Confluence** (required) and **Jira** (recommended). During install, connect Jira when asked.
-2. **Open the admin page.** In Confluence, open **Settings** (gear icon) and type **Decision** in the settings search box, then click **Decision Ledger**. It is also under **Manage apps → Decision Ledger → Get started**. The first index runs on install; if the status says "Not started", click **Rescan now**.
-3. **Create sample data.** In the **Sample data** section choose any Confluence space and any Jira project, then click **Create sample data** (about 10 to 30 seconds). It lists links to what it created.
+2. **Open the admin page.** In Confluence, open **Settings** (gear icon), type **Decision** in the **Jump to setting** box, open **Apps**, then click **Decision Ledger**. The first index runs on install; if the status says "Not started", click **Rescan now**.
+3. **Create sample data.** In the **Sample data** section choose any Confluence space and any Jira project, then click **Create sample data** (about 10 to 30 seconds). It lists links to what it created. A new Jira site has no project yet: if the project list is empty, create one in Jira (any template, for example Scrum), then click **Check again**.
 4. **Open Story A** (the work item called "[Sample] Add tenant_id filter to the reports query"). In the work item, open **Apps → Decisions that apply here**.
    - **Linked**: two decisions from the architecture page ("Why: This work item links the page").
    - **Related**: two decisions from the meeting notes, found through the epic.
@@ -74,7 +74,7 @@ Source layout (`app/`): `src/core` (pure logic: ADF, refs, dates, text, matching
 
 | Check | Result | What it means |
 |---|---|---|
-| Unit and integration tests | **1,170 / 1,170 pass** | Pure logic, platform adapters with fakes, services, handlers, UI logic. |
+| Unit and integration tests | **1,429 / 1,429 pass** | Pure logic, platform adapters with fakes, services, handlers, UI logic, plus 255 black-box tests by an independent tester (end to end on fakes, hostile input, failure modes; 23 deliberate rule breaks, all caught). |
 | Offline eval: 22 scenarios, 141 queries, through the real extractor, indexer and query service with in-memory fakes | **147 / 147 checks pass**, **0 leaks** in all permission probes | A pipeline check, not a measure of real-world relevance. "0 leaks" means the query code never showed a decision the (simulated) permission check refused; the real permission check against Confluence was tested live (last row). |
 | Suggested precision@3 / recall (offline) | 11/12 (92%) / 11/13 (85%) | Small n; one author wrote the labels and the thresholds were tuned on the same set. Indicative only. |
 | Topic search precision / recall (offline) | 93% / 96% at threshold 0.20 | Same caveats. |

@@ -13,6 +13,7 @@ Every builder agent follows these rules. They override the builder's defaults. A
 1. Edit only the files your work package owns. The design (`docs/01-design.md`, section m) lists them.
 2. Need a change in a file you don't own? Add a request to `docs/integration-notes.md` under your WP. Don't make the change.
 3. Tests live in `app/test/`, mirroring `app/src/`. Fakes: `app/test/fakes/core/` (WP0) and `app/test/fakes/<wp>/` (your own).
+4. The independent tester's folder is `app/test/independent/` (inside the `npm test` include, so its tests run with the suite); its reports go in `docs/test/`. Builders don't edit it.
 
 ## Never
 - Run `git stash`, `git checkout`, `git reset`, `git clean`, `git commit`, `git push` or rewrite history. Other builders share this tree.

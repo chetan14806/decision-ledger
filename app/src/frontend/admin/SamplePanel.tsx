@@ -4,7 +4,7 @@ import { Button, Heading, Inline, Label, LoadingButton, Link, ProgressBar, Secti
 import { invoke } from '@forge/bridge';
 import type { ResolverApi } from '../../contracts/resolverApi';
 import type { SampleState } from '../../contracts/types';
-import { errorOf, sampleProgress } from './format';
+import { errorOf, sampleProgress, sampleTargetHints } from './format';
 
 type Targets = ResolverApi['listSampleTargets']['result'];
 type Option = { label: string; value: string };
@@ -25,8 +25,11 @@ export const SamplePanel = ({ sample, creating, onCreate }: Props) => {
   // Once the sample exists the pickers stay hidden until the admin asks for another go (a new place, or to restore deleted items).
   const [again, setAgain] = useState(false);
   const picking = !finished || again;
+  const [reload, setReload] = useState(0); // "Check again" after the admin creates a missing project or space
   useEffect(() => {
     if (!picking) return; // nothing to pick once the sample exists
+    setTargets(null);
+    setLoadError(null);
     invoke('listSampleTargets', {}).then(
       (r) => {
         const e = errorOf(r);
@@ -35,10 +38,11 @@ export const SamplePanel = ({ sample, creating, onCreate }: Props) => {
       },
       () => setLoadError('Could not load spaces and projects.'),
     );
-  }, [picking]);
+  }, [picking, reload]);
 
   const spaceOptions: Option[] = (targets?.spaces ?? []).map((s) => ({ label: `${s.name} (${s.key})`, value: s.id }));
   const projectOptions: Option[] = (targets?.projects ?? []).map((p) => ({ label: `${p.name} (${p.key})`, value: p.key }));
+  const hints = targets ? sampleTargetHints(targets) : [];
   const progress = sampleProgress(sample);
   const showProgress = creating || sample.status === 'running' || sample.status === 'partial';
 
@@ -63,6 +67,16 @@ export const SamplePanel = ({ sample, creating, onCreate }: Props) => {
         <Spinner />
       ) : (
         <Stack space="space.100">
+          {hints.length > 0 ? (
+            <SectionMessage appearance="warning" title="Something to create first">
+              {hints.map((h) => (
+                <Text key={h}>{h}</Text>
+              ))}
+              <Inline>
+                <Button onClick={() => setReload((n) => n + 1)}>Check again</Button>
+              </Inline>
+            </SectionMessage>
+          ) : null}
           <Label labelFor="sample-space">Confluence space</Label>
           <Select
             inputId="sample-space"

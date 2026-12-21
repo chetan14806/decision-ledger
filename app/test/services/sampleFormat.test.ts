@@ -10,6 +10,7 @@ import {
   isStalled,
   sampleLabel,
   sampleProgress,
+  sampleTargetHints,
   scanLabel,
   SAMPLE_STEPS_TOTAL,
 } from '../../src/frontend/admin/format';
@@ -92,5 +93,24 @@ describe('sample content', () => {
     const none = JSON.stringify(buildSampleContent(keys, { nowMs: NOW, epicParent: false }));
     expect(new Set(none.match(/\bDL-\d+\b/g))).toEqual(new Set(['DL-1', 'DL-2', 'DL-4']));
     expect(none).toContain('Reporting work for DL-2 was discussed');
+  });
+});
+
+describe('sampleTargetHints (clean-site install: a new Jira site has no project)', () => {
+  it('says nothing when both pickers have options', () => {
+    expect(sampleTargetHints({ spaces: [{}], projects: [{}] })).toEqual([]);
+  });
+  it('tells the admin to create a Jira project when there is none', () => {
+    const h = sampleTargetHints({ spaces: [{}], projects: [] });
+    expect(h).toHaveLength(1);
+    expect(h[0]).toMatch(/No Jira project found/);
+    expect(h[0]).toMatch(/Check again/);
+  });
+  it('tells the admin to create a space when there is none', () => {
+    const h = sampleTargetHints({ spaces: [], projects: [{}] });
+    expect(h).toEqual([expect.stringMatching(/No Confluence space found/)]);
+  });
+  it('lists both when both are missing', () => {
+    expect(sampleTargetHints({ spaces: [], projects: [] })).toHaveLength(2);
   });
 });

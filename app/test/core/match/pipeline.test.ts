@@ -152,7 +152,9 @@ describe('determinism and speed', () => {
     expect(run([...ALL_DECISIONS].reverse())).toBe(a);
   });
 
-  describe('2,000-entry corpus', () => {
+  // Each case times 16 runs; under full-suite load that can pass vitest's 5 s default even when one run is fast.
+  // The assertions check the best single run, so the longer limit does not loosen them.
+  describe('2,000-entry corpus', { timeout: 30_000 }, () => {
     const vocab = Array.from({ length: 600 }, (_, i) => `term${String.fromCharCode(97 + (i % 26))}${String.fromCharCode(97 + ((i / 26) | 0))}x`);
     const words = (n: number, seed: number) =>
       Array.from({ length: 14 }, (_, k) => vocab[(n * 7 + k * 31 + seed) % vocab.length]).join(' ');

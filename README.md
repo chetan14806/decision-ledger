@@ -102,4 +102,4 @@ Then connect Jira when prompted, or in the app's settings, and follow the testin
 
 ## How it was built
 
-Built for Codegeist 2026 (16 to 22 Dec 2026) with **Claude Code** as the coding agent, working from a written design. A separate critic agent reviewed the design before any code was written, parallel builder agents wrote the work packages with tests, a blind judge agent reviewed the result, and every fix was verified on a live site. The full timeline, including what failed and how it was fixed, is in `docs/project-log.md`.
+Built for Codegeist 2026 (16 to 22 Dec 2026) with **Claude Code** as the coding agent, working from a written design. A separate critic agent reviewed the design before any code was written, parallel builder agents wrote the work packages with tests, a blind judge agent reviewed the result, and the app was tested on live sites along the way. Some fixes for rare cases are covered by automated tests only. The full timeline, including what failed and how it was fixed, is in `docs/project-log.md`.

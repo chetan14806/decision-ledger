@@ -7,8 +7,8 @@
 ## Live
 | Environment | Version | Deployed | Checked |
 |---|---|---|---|
-| Production | 2.3.0 | 21 Dec, 09:02 UTC | Clean-site hint and Check again verified on decision-ledger-judge; no 'fail' or 'error' logs in 24 h. 2.2.0 checks (MC-63 Linked 2, MC-64 Suggested 1) unchanged since only the admin page changed |
-| Development | 4.9.0 | 21 Dec, 07:23 UTC | Upgrade scan and daily reconcile ran 21 Dec 05:19 UTC with no failures |
+| Production | 2.4.0 | 22 Dec, 11:31 UTC | New-site fixes live. Admin page, register (10 decisions) and MC-63 (Linked 2) load; decision-ledger-judge admin page loads; only Info lines in the logs since the deploy |
+| Development | 4.10.0 | 22 Dec, 11:29 UTC | Same code as production; deploy succeeded, not walked through separately |
 
 - Distribution: "Sharing with anyone". The installation link is in `docs/submission.md`. Never press "Generate new link".
 - Code: https://github.com/chetan14806/decision-ledger (public). See `git log` for the latest commit.
@@ -24,7 +24,7 @@
 - **Two-account privacy test** (live, 19 Dec): passed. The second account sees only the decisions it can read.
 
 ## Waiting on the owner
-- [ ] **22 Dec:** deploy the new-site fixes (project-key cache, sample-page title clash) to development and production. In code and tested, not live yet.
+- [x] New-site fixes (project-key cache, sample-page title clash) deployed by the owner on 22 Dec (dev 4.10.0, prod 2.4.0). Production pages checked live; the two fixed cases themselves are covered by tests only.
 - [ ] **22 Dec:** record the video from `docs/video-script.md`, using the production panel, not the DEV one.
 - [ ] **22 Dec:** upload the video to YouTube as Public and send Claude the link.
 - [ ] **22 Dec:** fill in the Devpost form. Text is in `docs/submission.md`. Start date: 16 Dec 2026. Also the Forge feedback, the AI tools answer, the survey and the eligibility checkboxes.

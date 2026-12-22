@@ -102,7 +102,7 @@ Yes. The app was built with Claude Code (Anthropic) as the coding agent: design,
 
 ## Owner checklist before submitting
 - [x] Production deploy done and installation link copied
-- [x] Link tested on a clean site (21 Dec: install and first index; sample data not run there)
+- [x] Link tested on a clean site (21 Dec: install and first index; 22 Dec: sample data, Jira panel and register; Rovo is off on that site)
 - [x] Video uploaded to YouTube as public (22 Dec, https://youtu.be/RbTzp5aJOsc)
 - [ ] Project start date: 16 Dec 2026
 - [ ] Forge feedback, AI tools and survey questions answered; eligibility boxes checked

@@ -42,7 +42,7 @@ On the same settings page:
 This adds 4 work items and 3 pages under one parent page. They all have "[Sample]" in the title and are safe to delete. Nothing that already exists is changed.
 
 ## 4. See decisions in Jira
-Open the work item **[Sample] Add tenant_id filter to the reports query**, then **Apps → Decisions that apply here**.
+Open the work item **[Sample] Add tenant_id filter to the reports query**, then **Apps → Decisions that apply here**. On a new site the **Apps** section may be closed, so click it first.
 
 | Group | What it means |
 |---|---|
@@ -57,6 +57,8 @@ Each decision shows its exact words, whether it is decided, the source page, the
 Now open **[Sample] Cache currency exchange rates for invoices**. **You should see:** 1 Suggested decision, with the words it shares.
 
 ## 5. Check for conflicts with Rovo
+This step needs Rovo. If you do not see the **Ask Decision Keeper** and **Check for conflicts** buttons in the panel, Rovo is off on your site and the app hides them. An organization admin can check this in [Atlassian Administration](https://admin.atlassian.com) under **Apps → AI settings** (the menu name can vary).
+
 1. Go back to **[Sample] Add tenant_id filter to the reports query**.
 2. In the panel, click **Check for conflicts**. Rovo opens an agent called **Decision Keeper**.
 3. Wait 10 to 20 seconds.
@@ -105,7 +107,7 @@ Do not use a page restriction for this test. The app cannot read pages with view
 | "No decisions found for this work item" | Check that the decision uses **/decision** and names the work item. Then wait a few minutes or click **Rescan now** |
 | A decision never appears | The page may be restricted, or in a private space the app cannot view. See section 8 |
 | Sample pages cannot be created | The space may already have them. Delete the old "[Sample]" pages or choose another space |
-| "Rovo isn't available on this site" | Ask an admin to turn on Rovo. The panel and register still work |
+| "Rovo isn't available on this site", or no **Check for conflicts** button | Rovo is off. See section 5. The panel and register still work |
 | "Decisions are hidden" | The app could not confirm your access, so it hides them to be safe. Try again shortly |
 
 Still stuck? [Open an issue](https://github.com/chetan14806/decision-ledger/issues).

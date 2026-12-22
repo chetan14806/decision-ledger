@@ -24,13 +24,13 @@
 - **Two-account privacy test** (live, 19 Dec): passed. The second account sees only the decisions it can read.
 
 ## Waiting on the owner
-- [x] New-site fixes (project-key cache, sample-page title clash) deployed by the owner on 22 Dec (dev 4.10.0, prod 2.4.0). Production pages checked live; the two fixed cases themselves are covered by tests only.
+- [x] New-site fixes (project-key cache, sample-page title clash) deployed by the owner on 22 Dec (dev 4.10.0, prod 2.4.0). Production pages checked live; the project-list fix is also confirmed live on the clean site; the title-clash message is covered by tests only.
 - [x] Video recorded (22 Dec).
 - [x] Video on YouTube as Public: https://youtu.be/RbTzp5aJOsc (4:51).
 - [ ] **22 Dec:** fill in the Devpost form. Text is in `docs/submission.md`. Start date: 16 Dec 2026. Also the Forge feedback, the AI tools answer, the survey and the eligibility checkboxes.
 - [ ] **22 Dec, by 20:00 IST:** submit.
 - [x] Clean-site fix deployed by the owner on 21 Dec (dev 4.9.0, prod 2.3.0) and verified live.
-- Clean-site install test (21 Dec, decision-ledger-judge.atlassian.net): install from the link and first index work; found that a new Jira site has no project, so the sample-data picker was empty with no hint. Fixed in code and README; deployed and verified. Walkthrough paused until the test site has a Jira project.
+- Clean-site install test (21 Dec, decision-ledger-judge.atlassian.net): install from the link and first index work; found that a new Jira site has no project, so the sample-data picker was empty with no hint. Fixed in code and README; deployed and verified. Walkthrough finished on 22 Dec: sample data, Jira panel and register all work (Rovo is off on that site).
 - Decided 21 Dec: no payment method for now (owner). Revisit if Atlassian shows a billing banner.
 
 ## Claude's next checks

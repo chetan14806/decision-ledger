@@ -22,7 +22,7 @@ How to install, set up and use Decision Ledger from start to finish. To see it f
 - An Atlassian Cloud site where you are an admin.
 - **Confluence** (required) and **Jira** (recommended).
 - At least one Jira project. A new site has none, so create one first (any template, for example Scrum).
-- **Rovo** turned on, for the AI agent only. Everything else works without it.
+- A site with **Rovo**, for the AI agent only. Everything else works without it. Free Cloud Developer Bundle sites do not seem to include Rovo; a [Forge demo site](https://developer.atlassian.com/platform/forge/provision-a-demo-development-site/) should.
 
 You do **not** need an API key, a password for another service, or any configuration file.
 
@@ -57,7 +57,7 @@ Each decision shows its exact words, whether it is decided, the source page, the
 Now open **[Sample] Cache currency exchange rates for invoices**. **You should see:** 1 Suggested decision, with the words it shares.
 
 ## 5. Check for conflicts with Rovo
-This step needs Rovo. If you do not see the **Ask Decision Keeper** and **Check for conflicts** buttons in the panel, Rovo is off on your site and the app hides them. An organization admin can check this in [Atlassian Administration](https://admin.atlassian.com) under **Apps → AI settings** (the menu name can vary).
+This step needs Rovo. If you do not see the **Ask Decision Keeper** and **Check for conflicts** buttons in the panel, Rovo is not available on your site and the app hides them. Free Cloud Developer Bundle sites do not seem to include Rovo. Use a site that already has Rovo, or a [Forge demo site](https://developer.atlassian.com/platform/forge/provision-a-demo-development-site/).
 
 1. Go back to **[Sample] Add tenant_id filter to the reports query**.
 2. In the panel, click **Check for conflicts**. Rovo opens an agent called **Decision Keeper**.

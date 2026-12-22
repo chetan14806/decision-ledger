@@ -45,7 +45,7 @@ A decision is only shown to someone who can open its Confluence page. Every requ
 
 **Permission check (optional, needs a second user):** put a decision on a page in a space the second user cannot open, and make sure the app user `decision-ledger` can view that space (Confluence does not give apps access to private spaces by default). Click **Rescan now**. You see the decision; they don't, and nothing suggests it exists. Full steps are in the [user guide](docs/USER-GUIDE.md#8-test-the-permissions-optional).
 
-Notes: Rovo must be enabled on the site for the agent steps; if it is off, the two Rovo buttons are hidden. The Jira panel, the register and the admin page work without Rovo. Everything the app writes (sample data only) is marked "[Sample]"; it never edits or deletes existing content.
+Notes: Rovo must be enabled on the site for the agent steps; if it is not available, the two Rovo buttons are hidden. Free Cloud Developer Bundle sites do not seem to include Rovo, so use a site that has it or a [Forge demo site](https://developer.atlassian.com/platform/forge/provision-a-demo-development-site/). The Jira panel, the register and the admin page work without Rovo. Everything the app writes (sample data only) is marked "[Sample]"; it never edits or deletes existing content.
 
 ---
 

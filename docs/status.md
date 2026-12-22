@@ -34,7 +34,7 @@
 
 ## Claude's next checks
 - Done 21 Dec: both daily reconciles ran and started the one-time 'upgrade' scan (production 20 Dec 09:10 UTC, development 21 Dec 05:19 UTC). Each finished 568 pages, 10 decisions, not capped. No 'fail' log lines in either environment in the last week.
-- **22 Dec, before 12:00 IST:** `npm view @forge/cli version`. If a newer CLI accepts `app.rovo`, add it to the manifest. The owner then runs lint and deploys.
+- Done 22 Dec, 10:35 IST: latest @forge/cli is still 16.2.0 (@forge/manifest 13.11.0), so `app.rovo` still cannot be added. No manifest change before the freeze.
 - After the video link arrives: add it to `docs/submission.md`.
 
 ## Done
@@ -57,7 +57,7 @@ After 23 Dec 01:30 IST, nothing changes in production until judging ends.
 
 ## Risks
 - **Billing:** the official Forge pricing FAQ says a payment method is needed to avoid service interruption. A 2 Dec forum report shows a banner with a deadline of 1 Jan 2027. No payment method is on file (owner's decision, 21 Dec). If one is required, production could stop during judging (5 Jan to 3 Feb 2027).
-- **app.rovo:** the docs say it is required for `rovo:mcp` and `rovo:skill` from 5 Jan 2027. The latest CLI (16.2.0) still rejects it. This blocks only new deploys after that date; the running app is not affected.
+- **app.rovo:** the docs say it is required for `rovo:mcp` and `rovo:skill` from 5 Jan 2027. The latest CLI (16.2.0, re-checked 22 Dec) still rejects it. This blocks only new deploys after that date; the running app is not affected.
 - The app must keep working unattended on judges' own sites until 3 Feb 2027. It has no external servers.
 - Rovo may not be on every site. The panel, the register and the admin page work without it.
 - Holdout recall for Suggested is 58%: a word-based matcher misses unseen wording. The README states this.

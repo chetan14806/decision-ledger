@@ -91,7 +91,7 @@ Most of the value is in *where* and *how* a decision is shown, with its reason a
 Built entirely on **Atlassian Forge** (manifest, UI Kit modules, Forge functions, triggers, queue, scheduled trigger, Forge storage with custom entities). It integrates **Confluence** (content and permissions), **Jira** (work items, parents, remote links) and **Rovo** (an agent with actions, and an MCP server).
 
 ## Testing instructions (for the form)
-See the "Testing instructions for judges" section of README.md (paste it here). Short version:
+Full end-to-end guide: https://github.com/chetan14806/decision-ledger/blob/main/docs/USER-GUIDE.md. Short version:
 1. Install from the link (Confluence required; connect Jira when asked).
 2. Confluence Settings → type "Decision" in Jump to setting → Apps → Decision Ledger → Create sample data (pick any space and project; on a new site, create a Jira project first).
 3. Open "[Sample] Add tenant_id filter to the reports query" → Apps → Decisions that apply here (Linked and Related) → Check for conflicts (Rovo).

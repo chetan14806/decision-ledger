@@ -11,7 +11,7 @@ Each hard requirement from `docs/00-brief.md`, with its status and the evidence 
 | 3 | Installs from a link, runs consistently, works as shown | MET | Production is deployed and installed on one-atlas-zlrr. The MC-63 panel was checked live on 20 Dec (Linked 2). The link is "Sharing with anyone"; its install page opens and shows the app, the vendor, the privacy policy and the permissions. Works on any decision and work item, not only sample data (README step 8; holdout 77/77 Linked/Related exact on unseen data). Install from the link on a clean site passed on 21 Dec (install, first index, admin page; sample data was not run there because that site has no Jira project). |
 | 4 | New app, Forge manifest, at least one module | MET | Created 16 Dec 2026 with `forge create`; not published before. |
 | 5 | Authorized to use any third-party APIs or data | MET | No third-party APIs, no egress (the manifest has no `external` permissions). |
-| 6 | Video under 5 min, public on YouTube, no unlicensed music or trademarks | OWNER | Script ready: `docs/video-script.md` (4:15, no music). |
+| 6 | Video under 5 min, public on YouTube, no unlicensed music or trademarks | MET | https://youtu.be/RbTzp5aJOsc: public, 4:51. |
 | 7 | Installation link and complete testing instructions | MET | Link in `docs/submission.md`. README "Testing instructions for judges" (8 steps, no configuration). |
 | 8 | Text description, technology explanation, category and bonus | MET (text ready) | `docs/submission.md`: What it does, How it meets the technology requirement, Category "Apps for Software Teams", bonus "Best Agents" (rovo:agent and reusable actions, plus rovo:mcp). |
 | 9 | App ID included | MET | `ari:cloud:ecosystem::app/4fe16999-092a-4b02-957a-540c35ec6ede` in `docs/submission.md`. |
@@ -32,7 +32,7 @@ Each hard requirement from `docs/00-brief.md`, with its status and the evidence 
 
 - [x] Forge app in production, with an installation link
 - [x] App ID
-- [ ] Demo video (owner, 22 Dec)
+- [x] Demo video (22 Dec): https://youtu.be/RbTzp5aJOsc
 - [x] Text description
 - [x] Technology requirement explanation
 - [x] Category and bonus write-up
@@ -48,4 +48,4 @@ Each hard requirement from `docs/00-brief.md`, with its status and the evidence 
 | Design | UI Kit throughout, with empty states, notices, errors and an admin page. Judge round 2 scored code quality 8/10. |
 | Potential Impact | Persona and pain are in the video (scenes 1 and 2) and the README opening. |
 | Innovation | Decisions as first-class context in the work item, with exact quotes and a permission-proven "why". Not a summarizer. |
-| Presentation | Depends on the video. Script ready. |
+| Presentation | Video: https://youtu.be/RbTzp5aJOsc (4:51, all scripted scenes shown). |

@@ -1,7 +1,7 @@
 # Status
 
 **Updated:** 22 Dec 2026 (IST), after the final re-check
-**Phase:** 8 Submission prep. App finished, judged twice, fixed, deployed to production and installed on one-atlas-zlrr. Waiting on the owner's video and Devpost form. Full history: `docs/project-log.md`.
+**Phase:** 8 Submission prep. App finished, judged twice, fixed, deployed to production and installed on one-atlas-zlrr. Video public. Waiting on the owner's Devpost form. Full history: `docs/project-log.md`.
 **Deadline:** 22 Dec 2026 12:00 PT = **23 Dec 2026 01:30 IST**. Our target: submitted by **22 Dec 20:00 IST**. Manifest freeze: **22 Dec 12:00 IST**.
 
 ## Live
@@ -25,8 +25,8 @@
 
 ## Waiting on the owner
 - [x] New-site fixes (project-key cache, sample-page title clash) deployed by the owner on 22 Dec (dev 4.10.0, prod 2.4.0). Production pages checked live; the two fixed cases themselves are covered by tests only.
-- [ ] **22 Dec:** record the video from `docs/video-script.md`, using the production panel, not the DEV one.
-- [ ] **22 Dec:** upload the video to YouTube as Public and send Claude the link.
+- [x] Video recorded (22 Dec).
+- [x] Video on YouTube as Public: https://youtu.be/RbTzp5aJOsc (4:51).
 - [ ] **22 Dec:** fill in the Devpost form. Text is in `docs/submission.md`. Start date: 16 Dec 2026. Also the Forge feedback, the AI tools answer, the survey and the eligibility checkboxes.
 - [ ] **22 Dec, by 20:00 IST:** submit.
 - [x] Clean-site fix deployed by the owner on 21 Dec (dev 4.9.0, prod 2.3.0) and verified live.
@@ -36,7 +36,7 @@
 ## Claude's next checks
 - Done 21 Dec: both daily reconciles ran and started the one-time 'upgrade' scan (production 20 Dec 09:10 UTC, development 21 Dec 05:19 UTC). Each finished 568 pages, 10 decisions, not capped. No 'fail' log lines in either environment in the last week.
 - Done 22 Dec, 10:35 IST: latest @forge/cli is still 16.2.0 (@forge/manifest 13.11.0), so `app.rovo` still cannot be added. No manifest change before the freeze.
-- After the video link arrives: add it to `docs/submission.md`.
+- Done 22 Dec: video link added to `docs/submission.md`; checked signed out (public, plays, 4:51).
 
 ## Done
 - Rules and brief (`docs/00-brief.md`), idea, design v1.1, critic review, spikes.

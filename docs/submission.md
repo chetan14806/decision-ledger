@@ -26,7 +26,9 @@ https://developer.atlassian.com/console/install/4fe16999-092a-4b02-957a-540c35ec
 (Sharing with anyone, production, Confluence + Jira. Generated 20 Dec 2026. Do not click "Generate new link": that would invalidate this one.)
 
 ## Demo video
-TODO (owner): YouTube link, public, under 5 minutes (target 4:00 to 4:30).
+https://youtu.be/RbTzp5aJOsc
+
+(Public, 4:51. Keep it public until judging ends.)
 
 ---
 
@@ -59,7 +61,7 @@ Decision Ledger indexes Confluence decision elements across a site and shows the
 - **Matching is deterministic and explainable.** Linked and Related follow fixed rules with stated reasons. Suggested uses stemmed term overlap, with thresholds chosen on an offline evaluation. The app makes no LLM calls of its own; Rovo is the only AI surface, and it only sees permission-checked results.
 - **Permission gate:** the Forge Authorize API, called per page as the viewing user, with a fallback read as that user. Fail closed. Identity comes only from the platform context, never from the request.
 - **Least privilege:** read scopes, plus write scopes used only by Create sample data. No external egress.
-- **Built with Claude Code.** A written design, then an independent critic review before coding, then parallel builder agents per work package with tests, then a blind AI judge review whose findings we fixed. Every step was verified on a live Atlassian site.
+- **Built with Claude Code.** A written design, then an independent critic review before coding, then parallel builder agents per work package with tests, then a blind AI judge review whose findings we fixed. The app was tested on live Atlassian sites along the way.
 
 ## Challenges we ran into
 - **Content the app can't see.** Forge apps get no events for view-restricted pages, and private spaces return 404 to the app. We designed the index and the gate around that, so the app never claims "no decisions" when some may only be hidden.
@@ -101,7 +103,7 @@ Yes. The app was built with Claude Code (Anthropic) as the coding agent: design,
 ## Owner checklist before submitting
 - [x] Production deploy done and installation link copied
 - [x] Link tested on a clean site (21 Dec: install and first index; sample data not run there)
-- [ ] Video uploaded to YouTube as public
+- [x] Video uploaded to YouTube as public (22 Dec, https://youtu.be/RbTzp5aJOsc)
 - [ ] Project start date: 16 Dec 2026
 - [ ] Forge feedback, AI tools and survey questions answered; eligibility boxes checked
 - [ ] Submitted before 22 Dec 12:00 PT (23 Dec 01:30 IST); our target is 22 Dec 20:00 IST

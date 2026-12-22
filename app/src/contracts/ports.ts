@@ -38,11 +38,11 @@ export interface ConfluencePort {
 }
 
 export interface JiraPort {
-  /** Cached 10 min. */
+  /** Cached 10 min; 'not connected' only 1 min. */
   isConnected(): Promise<boolean>;
   getIssue(key: string, as: 'app' | 'user'): Promise<IssueSnapshot | null>;
   remoteLinks(key: string): Promise<RemoteLinkRef[]>;
-  /** Cached 24 h; 'not connected' cached 10 min. */
+  /** Cached 10 min; an empty list is never served from the cache. */
   projectKeys(): Promise<string[]>;
   listProjects(): Promise<{ key: string; name: string }[]>;
   issueTypes(

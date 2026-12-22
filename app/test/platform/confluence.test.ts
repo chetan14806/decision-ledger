@@ -268,6 +268,14 @@ describe('createPage', () => {
     expect(http.calls).toHaveLength(0);
   });
 
+  it('a 400 (the title is already used in this space) tells the admin what to do', async () => {
+    const http = fakeHttp(() => ({ status: 400, json: { errors: [{ title: 'secret upstream text' }] } }));
+    const err = await createConfluencePort(http).createPage({ spaceId: '1', title: 'T', adf }).catch((e: unknown) => e);
+    expect(err).toMatchObject({ code: 'BAD_INPUT' });
+    expect((err as Error).message).toContain('pick another space');
+    expect((err as Error).message).not.toContain('secret');
+  });
+
   it('fails when the answer has no page id', async () => {
     const http = fakeHttp(() => ok({}));
     await expect(createConfluencePort(http).createPage({ spaceId: '1', title: 'T', adf })).rejects.toMatchObject({ code: 'UPSTREAM_ERROR' });

@@ -280,3 +280,8 @@ Related: `docs/00-brief.md` (rules), `docs/01-design.md` (design), `docs/status.
 
 ## 22 Dec
 - **app.rovo final check (10:35 IST, before the 12:00 IST manifest freeze):** latest @forge/cli on npm is still 16.2.0, @forge/manifest 13.11.0. `app.rovo` still cannot be added; the manifest stays as deployed (prod 2.3.0). No further deploy planned before submission.
+- **Final re-check (22 Dec, owner's request, after switching the coding agent to a newer model):** re-read the permission gate, query, register, actions, indexing and sample code; re-ran all checks; walked the production app on one-atlas-zlrr.
+  - **Bug 1 (fixed in code):** Jira project keys were cached for 24 hours, even an empty list. If the register or the daily reconcile ran before the site had a Jira project (as on decision-ledger-judge), the register would show no work items and list every decision under "Without linked work" for up to a day. Now: 10 minutes, an empty list is never trusted, and the sample-data project picker refreshes the cache. 'Not connected' is re-checked after 1 minute instead of 10.
+  - **Bug 2 (fixed in code):** creating sample data in a space that already has the sample pages (reinstall, or a second project) fails because Confluence titles are unique per space, and the admin saw only "confluence.createPage failed (400)". Now a message says what to do. The panel text no longer offers a second set in the same space.
+  - 5 regression tests, each failing before the fix. Checks: 1434/1434, eval 147/147, typecheck clean. Not deployed yet.
+  - **Live on production 2.3.0:** MC-63 Linked 2; Check for conflicts answered "possible conflict" with the right quote; MC-64 Suggested 1; register lists 10 decisions with work items; last daily check 22 Dec 09:10 UTC.

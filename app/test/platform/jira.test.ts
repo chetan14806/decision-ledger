@@ -164,7 +164,7 @@ describe('isConnected and projectKeys caching', () => {
     expect(http.calls).toHaveLength(2);
   });
 
-  it('caches "not connected" (401/403/404) for 10 minutes and projectKeys is empty without more calls', async () => {
+  it('caches "not connected" (401/403/404) and projectKeys is empty without more calls', async () => {
     for (const status of [401, 403, 404]) {
       const { http, port } = setup(() => ({ status, json: {} }));
       expect(await port.isConnected()).toBe(false);
@@ -221,15 +221,15 @@ describe('isConnected and projectKeys caching', () => {
     await expect(port.projectKeys()).rejects.toMatchObject({ code: 'UPSTREAM_ERROR' });
   });
 
-  it('caches project keys for 24 hours (the connected probe still refreshes every 10 minutes)', async () => {
+  it('caches project keys for 10 minutes', async () => {
     const { http, port, clock } = setup((req) => (path(req).includes('startAt=0') ? projects(['A', 'B']) : projects([])));
     const listings = () => http.calls.filter((c) => path(c).includes('startAt=')).length;
     expect(await port.projectKeys()).toEqual(['A', 'B']);
     expect(listings()).toBe(1);
-    clock.advanceSec(23 * 3600);
+    clock.advanceSec(599);
     expect(await port.projectKeys()).toEqual(['A', 'B']);
     expect(listings()).toBe(1);
-    clock.advanceSec(2 * 3600);
+    clock.advanceSec(2);
     await port.projectKeys();
     expect(listings()).toBe(2);
   });
@@ -251,6 +251,44 @@ describe('isConnected and projectKeys caching', () => {
       throw new Error('down');
     });
     await expect(b.port.projectKeys()).rejects.toThrow('down');
+  });
+
+  it('sees a project created after an empty list was cached (new Jira site, found 22 Dec)', async () => {
+    let keys: string[] = [];
+    const { port, clock } = setup((req) => (path(req).includes('startAt=0') ? projects(keys) : projects([])));
+    expect(await port.projectKeys()).toEqual([]); // the register or the daily reconcile ran before any project existed
+    keys = ['SCRUM'];
+    clock.advanceSec(60);
+    expect(await port.projectKeys()).toEqual(['SCRUM']);
+  });
+
+  it('the sample-data project picker refreshes the cached keys', async () => {
+    let keys = ['A'];
+    const { port } = setup((req) => (path(req).includes('startAt=0') ? projects(keys) : projects([])));
+    await port.projectKeys();
+    keys = ['A', 'NEW'];
+    await port.listProjects();
+    expect(await port.projectKeys()).toEqual(['A', 'NEW']);
+  });
+
+  it('re-checks "not connected" after a minute, so connecting Jira shows up quickly', async () => {
+    let status = 403;
+    const { port, clock } = setup(() => (status === 200 ? projects(['A']) : { status, json: {} }));
+    expect(await port.isConnected()).toBe(false);
+    status = 200;
+    clock.advanceSec(61);
+    expect(await port.isConnected()).toBe(true);
+  });
+
+  it('a failed refresh never turns a cached empty list into "no projects"', async () => {
+    let fail = false;
+    const { port } = setup((req) => {
+      if (fail && path(req).includes('startAt=')) throw new Error('down');
+      return projects([]);
+    });
+    await port.projectKeys();
+    fail = true;
+    await expect(port.projectKeys()).rejects.toThrow('down');
   });
 
   it('refreshProjectKeys bypasses the cache', async () => {

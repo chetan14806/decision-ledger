@@ -52,7 +52,7 @@ export const SamplePanel = ({ sample, creating, onCreate }: Props) => {
       <Text>
         Creates 4 work items labelled decision-ledger-sample, with a title that starts with [Sample], and 3 Confluence pages under
         "[Sample] Decision Ledger demo (safe to delete)". Nothing that exists is changed or deleted. Run it again for the same space and project and it carries on, restores items
-        you deleted, or does nothing. Pick another space or project to create a second set.
+        you deleted, or does nothing. Pick another space to create a second set.
       </Text>
 
       {finished && !again ? (

@@ -74,7 +74,7 @@ Source layout (`app/`): `src/core` (pure logic: ADF, refs, dates, text, matching
 
 | Check | Result | What it means |
 |---|---|---|
-| Unit and integration tests | **1,429 / 1,429 pass** | Pure logic, platform adapters with fakes, services, handlers, UI logic, plus 255 black-box tests by an independent tester (end to end on fakes, hostile input, failure modes; 23 deliberate rule breaks, all caught). |
+| Unit and integration tests | **1,434 / 1,434 pass** | Pure logic, platform adapters with fakes, services, handlers, UI logic, plus 255 black-box tests by an independent tester (end to end on fakes, hostile input, failure modes; 23 deliberate rule breaks, all caught). |
 | Offline eval: 22 scenarios, 141 queries, through the real extractor, indexer and query service with in-memory fakes | **147 / 147 checks pass**, **0 leaks** in all permission probes | A pipeline check, not a measure of real-world relevance. "0 leaks" means the query code never showed a decision the (simulated) permission check refused; the real permission check against Confluence was tested live (last row). |
 | Suggested precision@3 / recall (offline) | 11/12 (92%) / 11/13 (85%) | Small n; one author wrote the labels and the thresholds were tuned on the same set. Indicative only. |
 | Topic search precision / recall (offline) | 93% / 96% at threshold 0.20 | Same caveats. |

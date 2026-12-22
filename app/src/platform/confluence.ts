@@ -251,7 +251,17 @@ export function createConfluencePort(http: ApiCaller): ConfluencePort {
         route: route`/wiki/api/v2/pages`,
         body,
         label: 'confluence.createPage',
+        accept: [400],
       });
+      if (r.status === 400) {
+        // Almost always a title that is already used: page titles are unique per space. Shown to the admin only.
+        throw new AppError(
+          'BAD_INPUT',
+          'Confluence could not create a sample page. This space may already have sample pages with the same titles. ' +
+            'Delete those pages or pick another space, then press Create sample data again.',
+          false,
+        );
+      }
       const page = toPage(r.json, undefined, false);
       if (!page) throw new AppError('UPSTREAM_ERROR', 'confluence.createPage returned no page id', false);
       return { id: page.pageId, webUrl: page.webUrl };

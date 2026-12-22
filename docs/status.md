@@ -1,6 +1,6 @@
 # Status
 
-**Updated:** 21 Dec 2026 (IST), after the clean-site test and test round
+**Updated:** 22 Dec 2026 (IST), after the final re-check
 **Phase:** 8 Submission prep. App finished, judged twice, fixed, deployed to production and installed on one-atlas-zlrr. Waiting on the owner's video and Devpost form. Full history: `docs/project-log.md`.
 **Deadline:** 22 Dec 2026 12:00 PT = **23 Dec 2026 01:30 IST**. Our target: submitted by **22 Dec 20:00 IST**. Manifest freeze: **22 Dec 12:00 IST**.
 
@@ -11,10 +11,10 @@
 | Development | 4.9.0 | 21 Dec, 07:23 UTC | Upgrade scan and daily reconcile ran 21 Dec 05:19 UTC with no failures |
 
 - Distribution: "Sharing with anyone". The installation link is in `docs/submission.md`. Never press "Generate new link".
-- Code: https://github.com/chetan14806/decision-ledger (public). Latest commit b0fbfc4.
+- Code: https://github.com/chetan14806/decision-ledger (public). See `git log` for the latest commit.
 
 ## Verified numbers (20 Dec)
-- **Tests:** 1429/1429 pass (70 files, including 255 independent black-box tests); typecheck clean. Verified twice on 21 Dec.
+- **Tests:** 1434/1434 pass (70 files, including 255 independent black-box tests); typecheck clean. Verified 22 Dec.
 - **Independent test round (21 Dec):** 0 blocker, 0 major, 3 minor (flaky timing test and stale comment fixed; test-only Jira fake mismatch left). Mutation check: 23 of 23 rule breaks caught. Report: `docs/test/2026-12-21-full-1.md`.
 - **Lint:** `forge lint` 0 errors, 1 warning (app.rovo, see Risks).
 - **Eval (dev set):** 147/147; leaks 0.
@@ -24,6 +24,7 @@
 - **Two-account privacy test** (live, 19 Dec): passed. The second account sees only the decisions it can read.
 
 ## Waiting on the owner
+- [ ] **22 Dec:** deploy the new-site fixes (project-key cache, sample-page title clash) to development and production. In code and tested, not live yet.
 - [ ] **22 Dec:** record the video from `docs/video-script.md`, using the production panel, not the DEV one.
 - [ ] **22 Dec:** upload the video to YouTube as Public and send Claude the link.
 - [ ] **22 Dec:** fill in the Devpost form. Text is in `docs/submission.md`. Start date: 16 Dec 2026. Also the Forge feedback, the AI tools answer, the survey and the eligibility checkboxes.

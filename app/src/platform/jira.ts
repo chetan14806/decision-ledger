@@ -11,7 +11,10 @@ import type { ApiCaller } from './http';
 const CONNECTED_KEY = 'jira:connected';
 const PROJECT_KEYS_KEY = 'jira:projectKeys';
 const CONNECTED_TTL_SEC = 10 * 60;
-const PROJECT_KEYS_TTL_SEC = 24 * 60 * 60;
+const NOT_CONNECTED_TTL_SEC = 60; // short: an admin who has just connected Jira is waiting for it
+// Short, because a judge or admin may create a project minutes after install (22 Dec: a 24 h cache of an empty
+// list made the register report every decision as "without linked work").
+const PROJECT_KEYS_TTL_SEC = 10 * 60;
 const PROJECT_PAGE_SIZE = 100;
 const MAX_PROJECT_ROUNDS = 10; // 1,000 projects
 const MAX_ISSUE_TYPE_ROUNDS = 3;
@@ -46,7 +49,7 @@ export class JiraFieldError extends AppError {
 }
 
 export interface JiraAdapter extends JiraPort {
-  /** Re-reads the project keys now (the daily reconcile calls this; projectKeys() alone would serve the 24 h cache). */
+  /** Re-reads the project keys now (the daily reconcile calls this; projectKeys() alone may serve the cache). */
   refreshProjectKeys(): Promise<string[]>;
 }
 
@@ -151,7 +154,7 @@ export function createJiraPort(deps: JiraDeps): JiraAdapter {
 
   async function isConnected(): Promise<boolean> {
     const cached = await readCache<boolean>(CONNECTED_KEY);
-    if (cached && fresh(cached, CONNECTED_TTL_SEC)) return cached.v;
+    if (cached && fresh(cached, cached.v ? CONNECTED_TTL_SEC : NOT_CONNECTED_TTL_SEC)) return cached.v;
     try {
       const qs = new URLSearchParams({ maxResults: '1' });
       const r = await http({
@@ -188,17 +191,21 @@ export function createJiraPort(deps: JiraDeps): JiraAdapter {
     async projectKeys() {
       if (!(await isConnected())) return [];
       const cached = await readCache<string[]>(PROJECT_KEYS_KEY);
-      if (cached && Array.isArray(cached.v) && fresh(cached, PROJECT_KEYS_TTL_SEC)) return cached.v;
+      // An empty list is never trusted from the cache: a new Jira site gets its first project after install.
+      const usable = cached && Array.isArray(cached.v) && cached.v.length > 0 ? cached : undefined;
+      if (usable && fresh(usable, PROJECT_KEYS_TTL_SEC)) return usable.v;
       try {
         return await refreshProjectKeys();
       } catch (e) {
-        if (cached && Array.isArray(cached.v)) return cached.v; // stale keys beat none
+        if (usable) return usable.v; // stale keys beat none
         throw e;
       }
     },
 
     async listProjects() {
-      return fetchProjects();
+      const projects = await fetchProjects();
+      await writeCache(PROJECT_KEYS_KEY, projects.map((p) => p.key)); // a live read: the register can use it too
+      return projects;
     },
 
     async getIssue(key, as) {

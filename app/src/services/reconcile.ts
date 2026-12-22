@@ -41,7 +41,7 @@ export interface ReconcileDeps {
   queue: QueuePort;
   scan: Pick<ScanService, 'start'>;
   clock: Clock;
-  /** `refreshProjectKeys` (the real adapter) re-reads Jira now; plain `projectKeys` may serve a 24 h cache. */
+  /** `refreshProjectKeys` (the real adapter) re-reads Jira now; plain `projectKeys` may serve a cached list. */
   jira?: Pick<JiraPort, 'projectKeys'> & { refreshProjectKeys?: () => Promise<string[]> };
   log?: LogFn;
 }
